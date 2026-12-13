@@ -4,11 +4,13 @@ import express from "express";
 import { initializeDatabase } from "./src/config/initDb.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
 import { notFound } from "./src/middleware/notFound.js";
+import { requestLogger } from "./src/middleware/requestLogger.js";
 import authRoutes from "./src/routes/authRoutes.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 8000;
 
+app.use(requestLogger);
 app.use(express.json());
 app.use(cookieParser());
 
@@ -33,4 +35,3 @@ async function startServer() {
 }
 
 startServer();
-
