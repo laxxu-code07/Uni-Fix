@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { loginAccount, registerAccount } from "../api/authApi.js";
+import { useAuth } from "../context/AuthContext.jsx";
 import AuthLayout from "../components/layout/AuthLayout.jsx";
 import InfoNotice from "../components/ui/InfoNotice.jsx";
 import { Field, SelectField } from "../components/ui/Field.jsx";
@@ -7,15 +9,46 @@ import PrimaryButton from "../components/ui/PrimaryButton.jsx";
 
 export default function Register() {
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const { setUser } = useAuth();
+  const navigate = useNavigate();
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setMessage("");
     const values = new FormData(event.currentTarget);
     if (values.get("password") !== values.get("confirmPassword")) {
       setMessage("Your passwords do not match.");
       return;
     }
-    setMessage("The registration form is ready. Backend connection is planned for Sprint 3.");
+
+    setSubmitting(true);
+    try {
+      await registerAccount({
+        name: values.get("name"),
+        email: values.get("email"),
+        password: values.get("password"),
+        role: values.get("role"),
+        uniqueId: values.get("uniqueId"),
+        phone: values.get("phone"),
+        department: values.get("department"),
+      });
+
+      try {
+        const session = await loginAccount({
+          email: values.get("email"),
+          password: values.get("password"),
+        });
+        setUser(session.user);
+        navigate("/dashboard", { replace: true });
+      } catch {
+        setMessage("Your account was created. Please log in to continue.");
+      }
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -60,10 +93,10 @@ export default function Register() {
           <input type="checkbox" name="agreement" required />
           <span>By registering, you agree to the campus service guidelines and <Link to="/terms">privacy policy and terms</Link>.</span>
         </label>
-        <PrimaryButton type="submit">Validate ID &amp; create account</PrimaryButton>
+        <PrimaryButton type="submit" disabled={submitting}>{submitting ? "Creating account…" : "Validate ID & create account"}</PrimaryButton>
       </form>
 
-      {message && <p className="form-message" role="status">{message}</p>}
+      {message && <p className="form-message" role="alert">{message}</p>}
       <p className="auth-footnote">Already have an account? <Link to="/login">Login</Link></p>
     </AuthLayout>
   );

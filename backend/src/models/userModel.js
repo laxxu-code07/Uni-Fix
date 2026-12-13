@@ -18,12 +18,21 @@ export async function findPublicById(id) {
   return result.rows[0] ?? null;
 }
 
-export async function createUser({ name, email, passwordHash, role = "student" }) {
+export async function createUser({
+  name,
+  email,
+  passwordHash,
+  role = "student",
+  uniqueId = null,
+  phone = null,
+  department = null,
+}) {
   const result = await pool.query(
-    `INSERT INTO users (name, email, password_hash, role)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO users (name, email, password_hash, role, unique_id, phone, department)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
      RETURNING ${PUBLIC_COLUMNS}`,
-    [name, email, passwordHash, role],
+    [name, email, passwordHash, role, uniqueId, phone, department],
   );
   return result.rows[0];
 }
+
