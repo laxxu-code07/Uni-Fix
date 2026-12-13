@@ -25,11 +25,11 @@ export function validateRegister(body) {
   if (!EMAIL_REGEX.test(email.trim())) {
     return "Email is not valid";
   }
-  if (password.length < 8 || password.length > 72) {
-    return "Password must be between 8 and 72 characters";
+  if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
+    return "Password must be at least 8 characters and no more than 72 bytes";
   }
-  if (role !== "student" && role !== "staff") {
-    return "Role must be student or staff";
+  if (!["student", "staff", "admin"].includes(role)) {
+    return "Role must be student, staff, or admin";
   }
 
   if (body?.uniqueId !== undefined && body.uniqueId !== null) {

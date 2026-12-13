@@ -1,4 +1,3 @@
-
 {
   "info": {
     "name": "Uni-Fix Sprint 1 - JWT Authentication",
@@ -51,9 +50,12 @@
       }
     },
     {
-      "name": "Reject admin self-registration",
+      "name": "Register admin",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-        "pm.test('Public admin registration is rejected', function () { pm.response.to.have.status(400); });"
+        "pm.test('Admin registration returns 201', function () { pm.response.to.have.status(201); });",
+        "const body = pm.response.json();",
+        "pm.test('New account has the admin role', function () { pm.expect(body.user.role).to.eql('admin'); });",
+        "pm.collectionVariables.set('testAdminEmail', body.user.email);"
       ] } }],
       "request": {
         "method": "POST",
@@ -94,6 +96,27 @@
       "name": "Current user after logout",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
         "pm.test('Protected route returns 401 after logout', function () { pm.response.to.have.status(401); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+    },
+    {
+      "name": "Admin login",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Admin login returns 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Login response has the admin role', function () { pm.expect(pm.response.json().user.role).to.eql('admin'); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testAdminEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Admin current user",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Admin current-user route returns 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Current user has the admin role', function () { pm.expect(pm.response.json().user.role).to.eql('admin'); });"
       ] } }],
       "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
     }

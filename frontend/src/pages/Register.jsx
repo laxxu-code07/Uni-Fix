@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { loginAccount, registerAccount } from "../api/authApi.js";
-import { useAuth } from "../context/AuthContext.jsx";
+import { registerAccount } from "../api/authApi.js";
 import AuthLayout from "../components/layout/AuthLayout.jsx";
 import InfoNotice from "../components/ui/InfoNotice.jsx";
 import { Field, SelectField } from "../components/ui/Field.jsx";
@@ -10,7 +9,6 @@ import PrimaryButton from "../components/ui/PrimaryButton.jsx";
 export default function Register() {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const { setUser } = useAuth();
   const navigate = useNavigate();
 
   async function handleSubmit(event) {
@@ -34,16 +32,10 @@ export default function Register() {
         department: values.get("department"),
       });
 
-      try {
-        const session = await loginAccount({
-          email: values.get("email"),
-          password: values.get("password"),
-        });
-        setUser(session.user);
-        navigate("/dashboard", { replace: true });
-      } catch {
-        setMessage("Your account was created. Please log in to continue.");
-      }
+      navigate("/login", {
+        replace: true,
+        state: { notice: "Your account was created. Please log in to continue." },
+      });
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -56,7 +48,7 @@ export default function Register() {
       <header className="page-heading">
         <p className="eyebrow">JOIN YOUR CAMPUS</p>
         <h2>Create your account</h2>
-        <p>Use the one-time Unique ID issued by your admin to register.</p>
+        <p>Use the one-time ID assigned to your campus account.</p>
       </header>
 
       <form className="form-stack registration-form" onSubmit={handleSubmit}>
@@ -65,10 +57,10 @@ export default function Register() {
             <option value="student">Student</option>
             <option value="staff">Staff</option>
           </SelectField>
-          <Field id="unique-id" label="Unique ID" name="uniqueId" placeholder="Enter your one-time ID" autoComplete="off" required />
+          <Field id="unique-id" label="Unique ID" name="uniqueId" placeholder="Enter a Unique ID" autoComplete="off" required />
         </div>
-        <p className="field-hint">Your admin provides the ID. Each ID can be used once.</p>
 
+        <p className="field-hint">For this prototype, enter any unused ID. It is not checked against campus records.</p>
         <InfoNotice>Register with the details that match your campus account.</InfoNotice>
 
         <div className="form-grid">

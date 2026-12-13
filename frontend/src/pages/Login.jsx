@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { loginAccount, logoutAccount } from "../api/authApi.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import AuthLayout from "../components/layout/AuthLayout.jsx";
@@ -8,8 +8,12 @@ import { Field } from "../components/ui/Field.jsx";
 import PrimaryButton from "../components/ui/PrimaryButton.jsx";
 
 export default function Login() {
-  const [role, setRole] = useState("student");
-  const [message, setMessage] = useState("");
+  const location = useLocation();
+  const [role, setRole] = useState(() =>
+    new URLSearchParams(window.location.search).get("role") === "admin" ? "admin" : "student",
+  );
+  const [message, setMessage] = useState(location.state?.notice ?? "");
+  const [messageType, setMessageType] = useState(location.state?.notice ? "success" : "error");
   const [submitting, setSubmitting] = useState(false);
   const { setUser } = useAuth();
   const navigate = useNavigate();
@@ -17,6 +21,7 @@ export default function Login() {
   async function handleSubmit(event) {
     event.preventDefault();
     setMessage("");
+    setMessageType("error");
     setSubmitting(true);
     const values = new FormData(event.currentTarget);
 
@@ -72,13 +77,13 @@ export default function Login() {
 
         <div className="login-options">
           <label className="check-label"><input type="checkbox" name="remember" /> <span>Remember me</span></label>
-          <button className="text-button" type="button" onClick={() => setMessage("Password recovery will be added in a later sprint.")}>Forgot password?</button>
+          <button className="text-button" type="button" onClick={() => { setMessageType("error"); setMessage("Password recovery will be added in a later sprint."); }}>Forgot password?</button>
         </div>
 
         <PrimaryButton type="submit" disabled={submitting}>{submitting ? "Logging in…" : "Login"}</PrimaryButton>
       </form>
 
-      {message && <p className="form-message" role="alert">{message}</p>}
+      {message && <p className="form-message" role={messageType === "success" ? "status" : "alert"}>{message}</p>}
       <p className="auth-footnote">Don’t have an account? <Link to="/register">Register as Student / Staff</Link></p>
       <p className="auth-footnote secondary-footnote"><Link to="/register/admin">Admin registration</Link><span> · </span><Link to="/">Back to welcome</Link></p>
     </AuthLayout>
