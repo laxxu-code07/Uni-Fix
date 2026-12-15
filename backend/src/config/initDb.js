@@ -31,4 +31,19 @@ export async function initializeDatabase() {
     ON users (unique_id)
     WHERE unique_id IS NOT NULL
   `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS maintenance_requests (
+      id SERIAL PRIMARY KEY,
+      title VARCHAR(120) NOT NULL,
+      description TEXT NOT NULL,
+      category VARCHAR(60) NOT NULL,
+      location VARCHAR(160) NOT NULL,
+      status VARCHAR(20) NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'in_progress', 'resolved')),
+      created_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
 }
