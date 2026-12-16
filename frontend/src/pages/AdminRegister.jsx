@@ -27,6 +27,7 @@ export default function AdminRegister() {
         email: values.get("email"),
         password: values.get("password"),
         role: "admin",
+        adminRegistrationKey: values.get("adminRegistrationKey"),
         phone: values.get("phone"),
         department: values.get("department"),
       });
@@ -47,7 +48,7 @@ export default function AdminRegister() {
       <header className="page-heading">
         <p className="eyebrow">ADMIN ACCOUNT</p>
         <h2>Set up your workspace</h2>
-        <p>Create an admin account to coordinate maintenance and support your campus community.</p>
+        <p>Create an admin account using the registration key provided for this demo.</p>
       </header>
 
       <form className="form-stack registration-form" onSubmit={handleSubmit}>
@@ -61,11 +62,12 @@ export default function AdminRegister() {
           <option>Facilities and Maintenance</option>
           <option>Student Services</option>
         </SelectField>
+        <Field id="admin-registration-key" label="Admin registration key" name="adminRegistrationKey" type="password" autoComplete="off" placeholder="Enter the demo registration key" required />
         <div className="form-grid">
           <Field id="admin-password" label="Password" name="password" type="password" autoComplete="new-password" minLength={8} placeholder="Create a password" required />
           <Field id="admin-confirm-password" label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" minLength={8} placeholder="Re-enter password" required />
         </div>
-        <InfoNotice>Use at least 8 characters. Your password stays private.</InfoNotice>
+        <InfoNotice>Use at least 8 characters. The registration key is checked by the API and is not stored with your account.</InfoNotice>
         <label className="agreement-check">
           <input type="checkbox" name="agreement" required />
           <span>By registering, you agree to the campus service guidelines and <Link to="/terms">privacy policy and terms</Link>.</span>

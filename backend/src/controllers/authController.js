@@ -7,6 +7,7 @@ import {
   signToken,
 } from "../utils/token.js";
 import { createUser, findByEmail } from "../models/userModel.js";
+import { isValidAdminRegistrationKey } from "../utils/adminRegistrationKey.js";
 import { validateLogin, validateRegister } from "../utils/validator.js";
 
 export async function register(req, res) {
@@ -15,9 +16,13 @@ export async function register(req, res) {
     throw new AppError(validationError, 400);
   }
 
+  const role = req.body.role ?? "student";
+  if (role === "admin" && !isValidAdminRegistrationKey(req.body.adminRegistrationKey)) {
+    throw new AppError("Admin registration is disabled or the registration key is invalid", 403);
+  }
+
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
-  const role = req.body.role ?? "student";
   const uniqueId = req.body.uniqueId?.trim() || null;
   const phone = req.body.phone?.trim() || null;
   const department = req.body.department?.trim() || null;

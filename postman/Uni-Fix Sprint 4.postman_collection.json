@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Uni-Fix Sprint 4 - Maintenance Requests",
-    "description": "Checks maintenance request CRUD and access for student, staff, and admin roles.",
+    "description": "Checks maintenance request CRUD and access for student, staff, and admin roles. Set adminRegistrationKey to match the backend ADMIN_REGISTRATION_KEY before running the collection.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,6 +10,7 @@
     { "key": "studentEmail", "value": "" },
     { "key": "staffEmail", "value": "" },
     { "key": "adminEmail", "value": "" },
+    { "key": "adminRegistrationKey", "value": "" },
     { "key": "requestId", "value": "" }
   ],
   "item": [
@@ -51,9 +52,9 @@
       "name": "Create maintenance request",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
         "pm.test('Student can create a request', function () { pm.response.to.have.status(201); });",
-        "const request = pm.response.json().request;",
-        "pm.collectionVariables.set('requestId', String(request.id));",
-        "pm.test('New request starts as pending', function () { pm.expect(request.status).to.eql('pending'); });"
+        "const createdRequest = pm.response.json().request;",
+        "pm.collectionVariables.set('requestId', String(createdRequest.id));",
+        "pm.test('New request starts as pending', function () { pm.expect(createdRequest.status).to.eql('pending'); });"
       ] } }],
       "request": {
         "method": "POST",
@@ -139,7 +140,7 @@
     {
       "name": "Register admin",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-        "pm.test('Admin registration succeeds', function () { pm.response.to.have.status(201); });",
+        "pm.test('Admin registration succeeds with the configured key', function () { pm.response.to.have.status(201); });",
         "const body = pm.response.json();",
         "pm.test('Account has the admin role', function () { pm.expect(body.user.role).to.eql('admin'); });",
         "pm.collectionVariables.set('adminEmail', body.user.email);"
@@ -147,7 +148,7 @@
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sprint 4 Admin\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"admin\"\n}", "options": { "raw": { "language": "json" } } },
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sprint 4 Admin\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"admin\",\n  \"adminRegistrationKey\": \"{{adminRegistrationKey}}\"\n}", "options": { "raw": { "language": "json" } } },
         "url": "{{baseUrl}}/api/auth/register"
       }
     },

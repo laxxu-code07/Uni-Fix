@@ -1,13 +1,15 @@
 {
   "info": {
     "name": "Uni-Fix Sprint 1 - JWT Authentication",
-    "description": "Checks health, student and staff registration, blocked admin self-registration, login, the protected profile route, and logout.",
+    "description": "Checks health, student/staff/Admin registration, login, the protected profile route, and logout. Set adminRegistrationKey to match the backend ADMIN_REGISTRATION_KEY before running.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8000" },
     { "key": "testEmail", "value": "" },
     { "key": "testStaffEmail", "value": "" },
+    { "key": "testAdminEmail", "value": "" },
+    { "key": "adminRegistrationKey", "value": "" },
     { "key": "testPassword", "value": "SecurePass123" }
   ],
   "item": [
@@ -52,7 +54,7 @@
     {
       "name": "Register admin",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-        "pm.test('Admin registration returns 201', function () { pm.response.to.have.status(201); });",
+        "pm.test('Admin registration succeeds with the configured key', function () { pm.response.to.have.status(201); });",
         "const body = pm.response.json();",
         "pm.test('New account has the admin role', function () { pm.expect(body.user.role).to.eql('admin'); });",
         "pm.collectionVariables.set('testAdminEmail', body.user.email);"
@@ -60,7 +62,7 @@
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Admin\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"admin\"\n}", "options": { "raw": { "language": "json" } } },
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Admin\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"admin\",\n  \"adminRegistrationKey\": \"{{adminRegistrationKey}}\"\n}", "options": { "raw": { "language": "json" } } },
         "url": "{{baseUrl}}/api/auth/register"
       }
     },
