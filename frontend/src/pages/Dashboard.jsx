@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 
 function formatCreatedAt(value) {
@@ -28,11 +28,14 @@ export default function Dashboard() {
   return (
     <div className="dashboard-page">
       <header className="dashboard-topbar">
-        <a className="brand-lockup" href="/" aria-label="UniFix home">
+        <Link className="brand-lockup" to="/" aria-label="UniFix home">
           <span className="brand-mark"><img src="/icons/wrench.svg" alt="" /></span>
           <span className="brand-name">UniFix</span>
-        </a>
-        <button className="secondary-button" type="button" onClick={handleLogout}>Log out</button>
+        </Link>
+        <div className="flex items-center gap-3">
+          <Link to="/requests" className="rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-700 no-underline hover:bg-blue-50">Maintenance requests</Link>
+          <button className="secondary-button" type="button" onClick={handleLogout}>Log out</button>
+        </div>
       </header>
 
       <main className="dashboard-main">

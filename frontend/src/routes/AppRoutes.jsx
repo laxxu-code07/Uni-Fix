@@ -5,6 +5,7 @@ import Landing from "../pages/Landing.jsx";
 import Login from "../pages/Login.jsx";
 import NotFound from "../pages/NotFound.jsx";
 import Register from "../pages/Register.jsx";
+import Requests from "../pages/Requests.jsx";
 import Terms from "../pages/Terms.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
@@ -17,6 +18,7 @@ export default function AppRoutes() {
       <Route path="/register/admin" element={<AdminRegister />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/requests" element={<ProtectedRoute><Requests /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
