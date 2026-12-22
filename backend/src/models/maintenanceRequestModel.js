@@ -4,17 +4,13 @@ const REQUEST_COLUMNS =
   "id, title, description, category, location, status, created_by, created_at, updated_at";
 
 export async function findAllRequests({ userId, role }) {
-  const result =
-    role === "student"
-      ? await pool.query(
-          `SELECT ${REQUEST_COLUMNS} FROM maintenance_requests
-           WHERE created_by = $1 ORDER BY created_at DESC`,
-          [userId],
-        )
-      : await pool.query(
-          `SELECT ${REQUEST_COLUMNS} FROM maintenance_requests
-           ORDER BY created_at DESC`,
-        );
+  const result = role === "admin"
+    ? await pool.query(`SELECT ${REQUEST_COLUMNS} FROM maintenance_requests ORDER BY created_at DESC`)
+    : await pool.query(
+        `SELECT ${REQUEST_COLUMNS} FROM maintenance_requests
+         WHERE created_by = $1 ORDER BY created_at DESC`,
+        [userId],
+      );
   return result.rows;
 }
 
@@ -37,7 +33,7 @@ export async function createRequest({ title, description, category, location, us
   return result.rows[0];
 }
 
-export async function updateStudentRequest(id, values, userId) {
+export async function updateOwnRequest(id, values, userId) {
   const result = await pool.query(
     `UPDATE maintenance_requests
      SET title = $1, description = $2, category = $3, location = $4,
@@ -72,7 +68,7 @@ export async function updateRequestStatus(id, status) {
   return result.rows[0] ?? null;
 }
 
-export async function deleteStudentRequest(id, userId) {
+export async function deleteOwnRequest(id, userId) {
   const result = await pool.query(
     `DELETE FROM maintenance_requests
      WHERE id = $1 AND created_by = $2 AND status = 'pending'

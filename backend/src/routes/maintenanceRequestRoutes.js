@@ -14,7 +14,7 @@ const router = Router();
 router.use(requireAuth);
 router.get("/", listRequests);
 router.get("/:id", getRequest);
-router.post("/", requireRole("student"), createRequest);
+router.post("/", requireRole("student", "staff"), createRequest);
 router.patch("/:id", updateRequest);
 router.delete("/:id", deleteRequest);
 

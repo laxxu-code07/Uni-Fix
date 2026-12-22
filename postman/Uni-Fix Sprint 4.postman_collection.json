@@ -9,6 +9,7 @@
     { "key": "testPassword", "value": "SecurePass123" },
     { "key": "studentEmail", "value": "" },
     { "key": "staffEmail", "value": "" },
+    { "key": "staffRequestId", "value": "" },
     { "key": "adminEmail", "value": "" },
     { "key": "requestId", "value": "" }
   ],
@@ -30,7 +31,7 @@
       ] } }],
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [],
         "body": { "mode": "formdata", "formdata": [{"key":"name","value":"Sprint 4 Student","type":"text"},{"key":"email","value":"{{$randomEmail}}","type":"text"},{"key":"password","value":"{{testPassword}}","type":"text"},{"key":"role","value":"student","type":"text"},{"key":"profilePicture","type":"file","src":"postman/assets/profile-test.png"}] },
         "url": "{{baseUrl}}/api/auth/register"
       }
@@ -92,7 +93,7 @@
       ] } }],
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [],
         "body": { "mode": "formdata", "formdata": [{"key":"name","value":"Sprint 4 Staff","type":"text"},{"key":"email","value":"{{$randomEmail}}","type":"text"},{"key":"password","value":"{{testPassword}}","type":"text"},{"key":"role","value":"staff","type":"text"},{"key":"profilePicture","type":"file","src":"postman/assets/profile-test.png"}] },
         "url": "{{baseUrl}}/api/auth/register"
       }
@@ -112,29 +113,35 @@
     {
       "name": "Staff views requests",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-        "pm.test('Staff can view requests', function () { pm.response.to.have.status(200); });",
-        "pm.test('Staff can see the student request', function () { const id = Number(pm.collectionVariables.get('requestId')); pm.expect(pm.response.json().some((item) => item.id === id)).to.eql(true); });"
+        "pm.test('Staff can view their requests', function () { pm.response.to.have.status(200); });",
+        "pm.test('Staff cannot see the student request', function () { const id = Number(pm.collectionVariables.get('requestId')); pm.expect(pm.response.json().some((item) => item.id === id)).to.eql(false); });"
       ] } }],
       "request": { "method": "GET", "url": "{{baseUrl}}/api/requests" }
     },
     {
-      "name": "Staff updates request status",
+      "name": "Staff creates own request",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-        "pm.test('Staff can update request status', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().request.status).to.eql('in_progress'); });"
+        "pm.test('Staff can create a request', function () { pm.response.to.have.status(201); });",
+        "pm.collectionVariables.set('staffRequestId', String(pm.response.json().request.id));"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Staff office chair needs repair\",\n  \"description\": \"The chair in my office is broken.\",\n  \"category\": \"Furniture\",\n  \"location\": \"Staff Office 12\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/requests"
+      }
+    },
+    {
+      "name": "Staff edits own request",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Staff can edit their own pending request', function () { pm.response.to.have.status(200); });"
       ] } }],
       "request": {
         "method": "PATCH",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"status\": \"in_progress\"\n}", "options": { "raw": { "language": "json" } } },
-        "url": "{{baseUrl}}/api/requests/{{requestId}}"
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Staff office chair repair request\",\n  \"description\": \"The chair in my office needs repair.\",\n  \"category\": \"Furniture\",\n  \"location\": \"Staff Office 12\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/requests/{{staffRequestId}}"
       }
-    },
-    {
-      "name": "Staff cannot delete requests",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-        "pm.test('Staff is blocked from deleting requests', function () { pm.response.to.have.status(403); });"
-      ] } }],
-      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/requests/{{requestId}}" }
     },
     {
       "name": "Register admin",
@@ -166,6 +173,22 @@
         "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
         "url": "{{baseUrl}}/api/auth/login"
       }
+    },
+    {
+      "name": "Admin views student and staff requests",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Admin can view requests from both account roles', function () { pm.response.to.have.status(200); });",
+        "pm.test('Admin can see the student request', function () { const id = Number(pm.collectionVariables.get('requestId')); pm.expect(pm.response.json().some((item) => item.id === id)).to.eql(true); });",
+        "pm.test('Admin can see the staff request', function () { const id = Number(pm.collectionVariables.get('staffRequestId')); pm.expect(pm.response.json().some((item) => item.id === id)).to.eql(true); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/requests" }
+    },
+    {
+      "name": "Staff deletes own pending request",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Staff can delete their own pending request', function () { pm.response.to.have.status(200); });"
+      ] } }],
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/requests/{{staffRequestId}}" }
     },
     {
       "name": "Admin updates request details",

@@ -30,7 +30,7 @@
       ] } }],
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [],
         "body": { "mode": "formdata", "formdata": [{"key":"name","value":"Test Student","type":"text"},{"key":"email","value":"{{$randomEmail}}","type":"text"},{"key":"password","value":"{{testPassword}}","type":"text"},{"key":"role","value":"student","type":"text"},{"key":"profilePicture","type":"file","src":"postman/assets/profile-test.png"}] },
         "url": "{{baseUrl}}/api/auth/register"
       }
@@ -45,7 +45,7 @@
       ] } }],
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [],
         "body": { "mode": "formdata", "formdata": [{"key":"name","value":"Test Staff","type":"text"},{"key":"email","value":"{{$randomEmail}}","type":"text"},{"key":"password","value":"{{testPassword}}","type":"text"},{"key":"role","value":"staff","type":"text"},{"key":"profilePicture","type":"file","src":"postman/assets/profile-test.png"}] },
         "url": "{{baseUrl}}/api/auth/register"
       }

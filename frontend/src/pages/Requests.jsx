@@ -103,7 +103,7 @@ export default function Requests() {
       if (editing && isAdmin) details.status = form.status;
 
       if (editing) {
-        await updateRequest(editing.id, isStaff ? { status: form.status } : details);
+        await updateRequest(editing.id, details);
         setNotice("Request updated.");
       } else {
         await createRequest(details);
@@ -170,10 +170,10 @@ export default function Requests() {
             <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Uni-Fix</p>
             <h1 className="mt-2 text-3xl font-bold">Maintenance requests</h1>
             <p className="mt-2 text-slate-600">
-              {isStudent ? "Report a campus issue and follow its progress." : "Review requests and keep their status up to date."}
+              {isAdmin ? "Review requests from students and staff and keep their status up to date." : "Report a campus issue and follow your request progress."}
             </p>
           </div>
-          {isStudent && !formOpen && (
+          {(isStudent || isStaff) && !formOpen && (
             <button onClick={openNewForm} className="rounded-lg bg-blue-700 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-800">
               New request
             </button>
@@ -186,8 +186,7 @@ export default function Requests() {
         {formOpen && (
           <form onSubmit={saveRequest} className="mt-7 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 sm:p-7">
             <h2 className="sm:col-span-2 text-xl font-semibold">{editing ? "Update request" : "Report a maintenance issue"}</h2>
-            {(!isStaff || !editing) && (
-              <>
+            <>
                 <label className="grid gap-1.5 text-sm font-medium">Title
                   <input name="title" value={form.title} onChange={updateField} minLength={3} maxLength={120} required className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="Example: Broken classroom light" />
                 </label>
@@ -200,9 +199,8 @@ export default function Requests() {
                 <label className="grid gap-1.5 text-sm font-medium">Location
                   <input name="location" value={form.location} onChange={updateField} minLength={2} maxLength={160} required className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="Building and room" />
                 </label>
-              </>
-            )}
-            {((isStaff && editing) || (isAdmin && editing)) && (
+            </>
+            {isAdmin && editing && (
               <label className="grid gap-1.5 text-sm font-medium">Status
                 <select name="status" value={form.status} onChange={updateField} className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal">
                   <option value="pending">Pending</option>
@@ -228,7 +226,7 @@ export default function Requests() {
           ) : (
             <div className="grid gap-4">
               {requests.map((request) => {
-                const canStudentManage = isStudent && request.status === "pending";
+                const canUserManage = (isStudent || isStaff) && request.status === "pending";
                 return (
                   <article key={request.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
@@ -244,10 +242,10 @@ export default function Requests() {
                     <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
                       <span><strong>Category:</strong> {request.category}</span>
                       <span><strong>Location:</strong> {request.location}</span>
-                      {!isStudent && <span><strong>Submitted by:</strong> user #{request.created_by}</span>}
+                      {isAdmin && <span><strong>Submitted by:</strong> user #{request.created_by}</span>}
                     </div>
 
-                    {(isStaff || isAdmin) && (
+                    {isAdmin && (
                       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
                         <label className="text-sm font-medium">Update status
                           <select value={statusDrafts[request.id] ?? request.status} onChange={(event) => setStatusDrafts((current) => ({ ...current, [request.id]: event.target.value }))} className="ml-2 rounded-lg border border-slate-300 px-2 py-2 text-sm font-normal">
@@ -261,9 +259,9 @@ export default function Requests() {
                       </div>
                     )}
 
-                    {(canStudentManage || isAdmin) && (
+                    {(canUserManage || isAdmin) && (
                       <div className="mt-4 flex gap-3 border-t border-slate-100 pt-4">
-                        {canStudentManage && <button onClick={() => openEditForm(request)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">Edit</button>}
+                        {canUserManage && <button onClick={() => openEditForm(request)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">Edit</button>}
                         <button onClick={() => removeRequest(request)} className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50">Delete</button>
                       </div>
                     )}

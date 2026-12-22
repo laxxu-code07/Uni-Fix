@@ -30,7 +30,7 @@ export async function listRequests(req, res) {
 
 export async function getRequest(req, res) {
   const request = await Requests.findRequestById(parseId(req.params.id));
-  if (!request || (req.user.role === "student" && request.created_by !== req.user.id)) {
+  if (!request || (req.user.role !== "admin" && request.created_by !== req.user.id)) {
     throw new AppError("Request not found", 404);
   }
   res.json(request);
@@ -47,7 +47,7 @@ export async function updateRequest(req, res) {
   const current = await Requests.findRequestById(id);
   if (!current) throw new AppError("Request not found", 404);
 
-  if (req.user.role === "student") {
+  if (req.user.role === "student" || req.user.role === "staff") {
     if (current.created_by !== req.user.id) {
       throw new AppError("Request not found", 404);
     }
@@ -55,24 +55,12 @@ export async function updateRequest(req, res) {
       throw new AppError("Only pending requests can be edited", 403);
     }
     if (Object.hasOwn(req.body ?? {}, "status")) {
-      throw new AppError("Students cannot change request status", 403);
+      throw new AppError("Students and Staff cannot change request status", 403);
     }
     const values = ensureValidDetails(req.body);
-    const request = await Requests.updateStudentRequest(id, values, req.user.id);
+    const request = await Requests.updateOwnRequest(id, values, req.user.id);
     if (!request) throw new AppError("Request could not be updated", 409);
     res.json({ message: "Request updated successfully", request });
-    return;
-  }
-
-  if (req.user.role === "staff") {
-    const bodyKeys = Object.keys(req.body ?? {});
-    if (bodyKeys.some((key) => key !== "status")) {
-      throw new AppError("Staff can only change request status", 403);
-    }
-    const statusError = validateRequestStatus(req.body?.status);
-    if (statusError) throw new AppError(statusError, 400);
-    const request = await Requests.updateRequestStatus(id, req.body.status);
-    res.json({ message: "Request status updated successfully", request });
     return;
   }
 
@@ -99,7 +87,7 @@ export async function deleteRequest(req, res) {
     return;
   }
 
-  if (req.user.role === "student") {
+  if (req.user.role === "student" || req.user.role === "staff") {
     const current = await Requests.findRequestById(id);
     if (!current || current.created_by !== req.user.id) {
       throw new AppError("Request not found", 404);
@@ -107,7 +95,7 @@ export async function deleteRequest(req, res) {
     if (current.status !== "pending") {
       throw new AppError("Only pending requests can be deleted", 403);
     }
-    const request = await Requests.deleteStudentRequest(id, req.user.id);
+    const request = await Requests.deleteOwnRequest(id, req.user.id);
     if (!request) throw new AppError("Request could not be deleted", 409);
     res.json({ message: "Request deleted successfully", request });
     return;
