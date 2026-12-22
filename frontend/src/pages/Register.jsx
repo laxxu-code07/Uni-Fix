@@ -22,15 +22,12 @@ export default function Register() {
 
     setSubmitting(true);
     try {
-      await registerAccount({
-        name: values.get("name"),
-        email: values.get("email"),
-        password: values.get("password"),
-        role: values.get("role"),
-        uniqueId: values.get("uniqueId"),
-        phone: values.get("phone"),
-        department: values.get("department"),
-      });
+      const details = new FormData();
+      for (const key of ["name", "email", "password", "role", "uniqueId", "phone", "department", "profilePicture"]) {
+        const value = values.get(key);
+        if (value !== null && value !== "") details.append(key, value);
+      }
+      await registerAccount(details);
 
       navigate("/login", {
         replace: true,
@@ -68,6 +65,7 @@ export default function Register() {
           <Field id="phone-number" label="Phone number" name="phone" type="tel" placeholder="Enter phone number" autoComplete="tel" />
         </div>
         <Field id="register-email" label="Email address" name="email" type="email" placeholder="Enter your campus email" autoComplete="email" required />
+        <Field id="register-profile-picture" label="Profile picture (required)" name="profilePicture" type="file" accept="image/jpeg,image/png,image/webp" required />
         <SelectField id="department" label="Department" name="department" defaultValue="" required>
           <option value="" disabled>Select department</option>
           <option>Campus Administration</option>

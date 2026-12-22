@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isValidAdminRegistrationKey } from "../src/utils/adminRegistrationKey.js";
 import { validateRegister } from "../src/utils/validator.js";
 
 const validRegistration = {
@@ -24,11 +23,4 @@ test("registration rejects unknown roles", () => {
     validateRegister({ ...validRegistration, role: "superuser" }),
     /Role must be student, staff, or admin/,
   );
-});
-
-test("admin registration requires the configured key", () => {
-  assert.equal(isValidAdminRegistrationKey("demo-secret", "demo-secret"), true);
-  assert.equal(isValidAdminRegistrationKey("wrong-secret", "demo-secret"), false);
-  assert.equal(isValidAdminRegistrationKey("demo-secret", ""), false);
-  assert.equal(isValidAdminRegistrationKey(undefined, "demo-secret"), false);
 });

@@ -1,0 +1,59 @@
+{
+  "info": {
+    "name": "Uni-Fix Sprint 5 - Profiles and User Management",
+    "description": "Checks profile-picture registration and updates, then Admin user listing, role update, and deletion.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "studentEmail", "value": "" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "testPassword", "value": "SecurePass123" },
+    { "key": "studentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Register student with required picture",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('studentEmail', `sprint5-${Date.now()}@example.test`);", "pm.collectionVariables.set('studentUniqueId', String(Math.floor(10000000 + Math.random() * 90000000)));"] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Student registration succeeds', function () { pm.response.to.have.status(201); });", "const user = pm.response.json().user;", "pm.test('Student profile picture is saved', function () { pm.expect(user.profile_picture_url).to.be.a('string').and.not.empty; });", "pm.collectionVariables.set('studentId', String(user.id));"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "body": { "mode": "formdata", "formdata": [{"key":"name","value":"Sprint 5 Student","type":"text"},{"key":"email","value":"{{studentEmail}}","type":"text"},{"key":"password","value":"{{testPassword}}","type":"text"},{"key":"role","value":"student","type":"text"},{"key":"uniqueId","value":"{{studentUniqueId}}","type":"text"},{"key":"profilePicture","type":"file","src":"postman/assets/profile-test.png"}] },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Login student",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Student login succeeds', function () { pm.response.to.have.status(200); });"] } }],
+      "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}","options":{"raw":{"language":"json"}}}, "url": "{{baseUrl}}/api/auth/login" }
+    },
+    {
+      "name": "Update own profile picture",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Student can update own profile', function () { pm.response.to.have.status(200); });", "pm.test('Profile picture path is returned', function () { pm.expect(pm.response.json().user.profile_picture_url).to.be.a('string').and.not.empty; });"] } }],
+      "request": { "method": "PATCH", "body": {"mode":"formdata","formdata":[{"key":"name","value":"Sprint 5 Student Updated","type":"text"},{"key":"profilePicture","type":"file","src":"postman/assets/profile-test.png"}]}, "url": "{{baseUrl}}/api/users/me" }
+    },
+    {
+      "name": "Login admin",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Admin login succeeds', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().user.role).to.eql('admin'); });"] } }],
+      "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}","options":{"raw":{"language":"json"}}}, "url": "{{baseUrl}}/api/auth/login" }
+    },
+    {
+      "name": "Admin lists users",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Admin can list users', function () { pm.response.to.have.status(200); });", "const user = pm.response.json().users.find((item) => item.email === pm.collectionVariables.get('studentEmail'));", "pm.test('New student appears in admin list', function () { pm.expect(user).to.exist; });"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/users" }
+    },
+    {
+      "name": "Admin updates user role",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Admin can update user role', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().user.role).to.eql('staff'); });"] } }],
+      "request": { "method": "PATCH", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"role\": \"staff\"\n}","options":{"raw":{"language":"json"}}}, "url": "{{baseUrl}}/api/users/{{studentId}}" }
+    },
+    {
+      "name": "Admin deletes test account",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Admin can delete test account', function () { pm.response.to.have.status(200); });"] } }],
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/users/{{studentId}}" }
+    }
+  ]
+}

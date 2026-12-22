@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Uni-Fix Sprint 4 - Maintenance Requests",
-    "description": "Checks maintenance request CRUD and access for student, staff, and admin roles. Set adminRegistrationKey to match the backend ADMIN_REGISTRATION_KEY before running the collection.",
+    "description": "Checks maintenance request CRUD and access for student, staff, and admin roles. Admin registration uses a generated numeric Unique ID.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,7 +10,6 @@
     { "key": "studentEmail", "value": "" },
     { "key": "staffEmail", "value": "" },
     { "key": "adminEmail", "value": "" },
-    { "key": "adminRegistrationKey", "value": "" },
     { "key": "requestId", "value": "" }
   ],
   "item": [
@@ -32,7 +31,7 @@
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sprint 4 Student\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"student\"\n}", "options": { "raw": { "language": "json" } } },
+        "body": { "mode": "formdata", "formdata": [{"key":"name","value":"Sprint 4 Student","type":"text"},{"key":"email","value":"{{$randomEmail}}","type":"text"},{"key":"password","value":"{{testPassword}}","type":"text"},{"key":"role","value":"student","type":"text"},{"key":"profilePicture","type":"file","src":"postman/assets/profile-test.png"}] },
         "url": "{{baseUrl}}/api/auth/register"
       }
     },
@@ -94,7 +93,7 @@
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sprint 4 Staff\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"staff\"\n}", "options": { "raw": { "language": "json" } } },
+        "body": { "mode": "formdata", "formdata": [{"key":"name","value":"Sprint 4 Staff","type":"text"},{"key":"email","value":"{{$randomEmail}}","type":"text"},{"key":"password","value":"{{testPassword}}","type":"text"},{"key":"role","value":"staff","type":"text"},{"key":"profilePicture","type":"file","src":"postman/assets/profile-test.png"}] },
         "url": "{{baseUrl}}/api/auth/register"
       }
     },
@@ -139,8 +138,12 @@
     },
     {
       "name": "Register admin",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-        "pm.test('Admin registration succeeds with the configured key', function () { pm.response.to.have.status(201); });",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+          "pm.collectionVariables.set('adminUniqueId', String(Math.floor(10000000 + Math.random() * 90000000)));"
+        ] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Admin registration succeeds', function () { pm.response.to.have.status(201); });",
         "const body = pm.response.json();",
         "pm.test('Account has the admin role', function () { pm.expect(body.user.role).to.eql('admin'); });",
         "pm.collectionVariables.set('adminEmail', body.user.email);"
@@ -148,7 +151,7 @@
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sprint 4 Admin\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"admin\",\n  \"adminRegistrationKey\": \"{{adminRegistrationKey}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sprint 4 Admin\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"admin\",\n  \"uniqueId\": \"{{adminUniqueId}}\"\n}", "options": { "raw": { "language": "json" } } },
         "url": "{{baseUrl}}/api/auth/register"
       }
     },

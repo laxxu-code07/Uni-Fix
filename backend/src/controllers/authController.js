@@ -7,7 +7,6 @@ import {
   signToken,
 } from "../utils/token.js";
 import { createUser, findByEmail } from "../models/userModel.js";
-import { isValidAdminRegistrationKey } from "../utils/adminRegistrationKey.js";
 import { validateLogin, validateRegister } from "../utils/validator.js";
 
 export async function register(req, res) {
@@ -17,10 +16,9 @@ export async function register(req, res) {
   }
 
   const role = req.body.role ?? "student";
-  if (role === "admin" && !isValidAdminRegistrationKey(req.body.adminRegistrationKey)) {
-    throw new AppError("Admin registration is disabled or the registration key is invalid", 403);
+  if (role !== "admin" && !req.file) {
+    throw new AppError("A profile picture is required for student and staff accounts", 400);
   }
-
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
   const uniqueId = req.body.uniqueId?.trim() || null;
@@ -34,7 +32,16 @@ export async function register(req, res) {
   const passwordHash = await bcrypt.hash(req.body.password, 10);
   let user;
   try {
-    user = await createUser({ name, email, passwordHash, role, uniqueId, phone, department });
+    user = await createUser({
+      name,
+      email,
+      passwordHash,
+      role,
+      uniqueId,
+      phone,
+      department,
+      profilePictureUrl: req.file ? `/uploads/profile-pictures/${req.file.filename}` : null,
+    });
   } catch (error) {
     if (error.code === "23505" && error.constraint === "users_unique_id_key") {
       throw new AppError("This Unique ID has already been used", 409);
@@ -73,6 +80,10 @@ export async function login(req, res) {
       name: user.name,
       email: user.email,
       role: user.role,
+      unique_id: user.unique_id,
+      phone: user.phone,
+      department: user.department,
+      profile_picture_url: user.profile_picture_url,
       created_at: user.created_at,
     },
   });

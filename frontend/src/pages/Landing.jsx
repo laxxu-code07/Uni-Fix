@@ -27,7 +27,7 @@ export default function Landing() {
           <article className="registration-card admin-card">
             <h3>Admin</h3>
             <img className="card-icon" src="/icons/shield-check.svg" alt="" />
-            <p>Create an admin account with the registration key provided for this demo.</p>
+            <p>Create an admin account with a randomly generated numeric ID.</p>
             <Link className="secondary-button" to="/register/admin">Admin registration</Link>
           </article>
         </div>

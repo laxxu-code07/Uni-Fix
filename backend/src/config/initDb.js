@@ -16,6 +16,7 @@ export async function initializeDatabase() {
       unique_id VARCHAR(100),
       phone VARCHAR(30),
       department VARCHAR(100),
+      profile_picture_url TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
@@ -24,6 +25,7 @@ export async function initializeDatabase() {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS unique_id VARCHAR(100);
     ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(30);
     ALTER TABLE users ADD COLUMN IF NOT EXISTS department VARCHAR(100);
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_picture_url TEXT;
   `);
 
   await pool.query(`

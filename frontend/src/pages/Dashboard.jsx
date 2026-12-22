@@ -27,12 +27,15 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard-page">
-      <header className="dashboard-topbar">
+      <header className="dashboard-topbar flex-wrap gap-3">
         <Link className="brand-lockup" to="/" aria-label="UniFix home">
           <span className="brand-mark"><img src="/icons/wrench.svg" alt="" /></span>
           <span className="brand-name">UniFix</span>
         </Link>
         <div className="flex items-center gap-3">
+          {user.profile_picture_url && <img className="h-10 w-10 rounded-full object-cover" src={user.profile_picture_url} alt={`${user.name} profile`} />}
+          <Link to="/profile" className="rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-700 no-underline hover:bg-blue-50">My profile</Link>
+          {user.role === "admin" && <Link to="/admin/users" className="rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-700 no-underline hover:bg-blue-50">Manage users</Link>}
           <Link to="/requests" className="rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-700 no-underline hover:bg-blue-50">Maintenance requests</Link>
           <button className="secondary-button" type="button" onClick={handleLogout}>Log out</button>
         </div>
@@ -42,6 +45,9 @@ export default function Dashboard() {
         <p className="eyebrow">YOUR WORKSPACE</p>
         <h1>Welcome, {user.name}</h1>
         <p className="dashboard-intro">Here are the account details linked to your Uni-Fix profile.</p>
+        {user.role !== "admin" && !user.profile_picture_url && (
+          <p className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Add your required profile picture from My profile.</p>
+        )}
 
         <section className="dashboard-card" aria-labelledby="account-details-heading">
           <h2 id="account-details-heading">Account details</h2>

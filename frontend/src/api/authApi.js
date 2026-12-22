@@ -1,11 +1,12 @@
 async function requestAuth(path, { method = "GET", body } = {}) {
+  const isFormData = body instanceof FormData;
   let response;
   try {
     response = await fetch(`/api/auth${path}`, {
       method,
       credentials: "include",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: body && !isFormData ? { "Content-Type": "application/json" } : undefined,
+      body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
     });
   } catch {
     throw new Error("Could not reach the Uni-Fix API. Make sure the backend is running.");
