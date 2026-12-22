@@ -16,7 +16,7 @@ export default function Landing() {
       </Link>
 
       <div className="welcome-registration">
-        <p className="welcome-prompt">New here? Choose how you’d like to get started.</p>
+        <p className="welcome-prompt">New here? Choose how you'd like to get started.</p>
         <div className="registration-cards">
           <article className="registration-card student-card">
             <h3>Student / Staff</h3>

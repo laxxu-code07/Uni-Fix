@@ -56,7 +56,7 @@ a { color: inherit; }
 
 .auth-stage { display: flex; min-width: 0; min-height: 100vh; align-items: center; justify-content: center; padding: 42px clamp(32px, 6.95vw, 100px); background: var(--panel-blue); }
 .auth-content { width: min(100%, 470px); }
-.auth-content-wide { width: min(100%, 660px); }
+.auth-content-wide { width: min(100%, 760px); }
 .page-heading { display: flex; flex-direction: column; gap: 7px; margin-bottom: 20px; }
 .page-heading .eyebrow { color: #152b48; font-size: 10px; }
 .page-heading h2 { margin: 0; color: var(--ink); font-size: clamp(27px, 2.4vw, 32px); font-weight: 650; line-height: 1.2; letter-spacing: -0.025em; }
@@ -88,13 +88,13 @@ a { color: inherit; }
 .welcome-registration { display: flex; flex-direction: column; gap: 14px; }
 .welcome-prompt { margin: 0; color: #dae9ff; font-size: 12px; line-height: 1.5; }
 .registration-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.registration-card { display: flex; min-height: 168px; flex-direction: column; align-items: flex-start; gap: 12px; border: 1px solid #415371; border-radius: 14px; padding: 17px; box-shadow: 0 4px 16px #1b365d0a; }
-.student-card { background: #c19494; }
-.admin-card { background: #c69191; }
+.registration-card { display: flex; min-height: 180px; flex-direction: column; align-items: flex-start; gap: 12px; border: 1px solid #d9e4f2; border-radius: 14px; padding: 20px; box-shadow: 0 8px 22px #1b365d12; }
+.student-card { background: #edf4ff; }
+.admin-card { background: #f2f5fa; }
 .registration-card h3 { margin: 0; color: var(--ink); font-size: 14px; font-weight: 650; line-height: 1.5; }
 .card-icon { width: 21px; height: 21px; object-fit: contain; }
-.registration-card p { margin: 0; color: #265397; font-size: 11px; line-height: 1.45; }
-.secondary-button { min-height: 36px; padding: 8px 13px; background: #fff; color: var(--ink); font-size: 11px; }
+.registration-card p { margin: 0; color: #52647d; font-size: 12px; line-height: 1.55; }
+.secondary-button { min-height: 38px; margin-top: auto; padding: 9px 14px; background: #fff; color: var(--ink); font-size: 11px; }
 .secondary-button:hover { background: #f3f6fb; color: var(--ink); }
 .contact-hint { margin: 0; color: #dae9ff; font-size: 10px; line-height: 1.5; }
 
@@ -139,6 +139,13 @@ a { color: inherit; }
 .terms-card p:last-child { margin: 0; font-size: 12px; line-height: 1.5; }
 .back-arrow { font-size: 16px; line-height: 1; }
 
+@media (min-width: 1500px) {
+  .auth-stage { padding-inline: clamp(48px, 7vw, 120px); }
+  .auth-content-wide { width: min(100%, 820px); }
+  .registration-cards { gap: 20px; }
+  .registration-card { min-height: 190px; padding: 24px; }
+}
+
 @media (max-width: 900px) {
   .brand-panel { min-height: auto; padding: 26px 32px; }
   .brand-introduction { margin-top: 8px; }
@@ -148,7 +155,10 @@ a { color: inherit; }
   .brand-benefits li { font-size: 10px; }
   .brand-footer { margin-top: 0; }
   .auth-stage { min-height: auto; padding: 42px 32px 54px; }
-  .auth-content, .auth-content-wide { width: min(100%, 660px); }
+  .auth-content, .auth-content-wide { width: min(100%, 760px); }
+}
+@media (max-width: 680px) {
+  .registration-cards { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .brand-panel { gap: 14px; padding: 22px 20px; }
