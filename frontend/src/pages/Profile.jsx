@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { updateProfile } from "../api/profileApi.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import ProfilePictureField from "../components/ui/ProfilePictureField.jsx";
 
 export default function Profile() {
   const { user, setUser } = useAuth();
@@ -39,16 +40,12 @@ export default function Profile() {
         <h1 className="mt-2 text-3xl font-bold">My profile</h1>
         <p className="mt-2 text-slate-600">Update your contact details and profile picture.</p>
         <form className="mt-7 grid gap-5" onSubmit={handleSubmit}>
-          {user.profile_picture_url ? (
-            <img className="h-24 w-24 rounded-full border border-slate-200 object-cover" src={user.profile_picture_url} alt={`${user.name} profile`} />
-          ) : (
-            <div className="grid h-24 w-24 place-items-center rounded-full bg-slate-100 text-sm font-semibold text-slate-500">No photo</div>
-          )}
-          <label className="grid gap-2 text-sm font-semibold">
-            Profile picture {user.role === "admin" ? "(optional)" : "(required)"}
-            <input name="profilePicture" type="file" accept="image/jpeg,image/png,image/webp" required={user.role !== "admin" && !user.profile_picture_url} className="rounded-lg border border-slate-300 p-3 text-sm font-normal" />
-            <span className="text-xs font-normal text-slate-500">JPG, PNG, or WebP; maximum 5 MB.</span>
-          </label>
+          <ProfilePictureField
+            id="profile-picture"
+            label={`Profile picture ${user.role === "admin" ? "(optional)" : "(required)"}`}
+            required={user.role !== "admin" && !user.profile_picture_url}
+            currentPicture={user.profile_picture_url ?? ""}
+          />
           <label className="grid gap-2 text-sm font-semibold">Full name<input name="name" defaultValue={user.name} minLength={2} maxLength={100} required className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
           <label className="grid gap-2 text-sm font-semibold">Phone<input name="phone" defaultValue={user.phone ?? ""} type="tel" className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
           <label className="grid gap-2 text-sm font-semibold">Department<input name="department" defaultValue={user.department ?? ""} maxLength={100} className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>

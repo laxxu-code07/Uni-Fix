@@ -5,6 +5,7 @@ import AuthLayout from "../components/layout/AuthLayout.jsx";
 import InfoNotice from "../components/ui/InfoNotice.jsx";
 import { Field, SelectField } from "../components/ui/Field.jsx";
 import PrimaryButton from "../components/ui/PrimaryButton.jsx";
+import ProfilePictureField from "../components/ui/ProfilePictureField.jsx";
 
 export default function AdminRegister() {
   const [message, setMessage] = useState("");
@@ -60,7 +61,7 @@ export default function AdminRegister() {
           <Field id="admin-phone" label="Phone number" name="phone" type="tel" placeholder="Enter phone number" autoComplete="tel" />
         </div>
         <Field id="admin-email" label="Work email" name="email" type="email" placeholder="name@campus.edu" autoComplete="email" required />
-        <Field id="admin-profile-picture" label="Profile picture (optional)" name="profilePicture" type="file" accept="image/jpeg,image/png,image/webp" />
+        <ProfilePictureField id="admin-profile-picture" label="Profile picture (optional)" />
         <SelectField id="admin-department" label="Department" name="department" defaultValue="Campus Administration">
           <option>Campus Administration</option>
           <option>Facilities and Maintenance</option>
