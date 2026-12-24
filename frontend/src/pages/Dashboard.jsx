@@ -32,7 +32,7 @@ export default function Dashboard() {
           <span className="brand-mark"><img src="/icons/wrench.svg" alt="" /></span>
           <span className="brand-name">UniFix</span>
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 flex-wrap items-center justify-start gap-2 sm:justify-end">
           {user.profile_picture_url && <img className="h-10 w-10 rounded-full object-cover" src={user.profile_picture_url} alt={`${user.name} profile`} />}
           <Link to="/profile" className="rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-700 no-underline hover:bg-blue-50">My profile</Link>
           {user.role === "admin" && <Link to="/admin/users" className="rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-700 no-underline hover:bg-blue-50">Manage users</Link>}

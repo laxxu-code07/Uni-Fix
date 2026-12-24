@@ -163,7 +163,7 @@ export default function Requests() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-12">
+      <main className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-12 xl:px-12">
         <Link to="/dashboard" className="text-sm text-blue-700 hover:underline">← Back to dashboard</Link>
         <div className="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
