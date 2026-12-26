@@ -24,13 +24,17 @@ The API listens on `http://localhost:8000`. It creates the `users` table at star
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `POST` | `/api/auth/register` | Register a student or staff account |
+| `POST` | `/api/auth/register` | Register a student, staff, or Admin account using multipart form data; Student/Staff need a profile picture and Admin pictures are optional |
 | `POST` | `/api/auth/login` | Sign in and receive an HTTP-only JWT cookie |
 | `POST` | `/api/auth/logout` | Clear the authentication cookie |
 | `GET` | `/api/auth/me` | Return the signed-in user's public profile |
+| `PATCH` | `/api/users/me` | Update your profile fields and optional/new profile picture |
+| `GET` | `/api/users` | Admin-only list of accounts |
+| `PATCH` | `/api/users/:id` | Admin-only update of an account's role and profile fields |
+| `DELETE` | `/api/users/:id` | Admin-only delete of an account and its requests |
 | `GET` | `/api/health` | Check that the API is running |
 
 Import `postman/Uni-Fix Sprint 1.postman_collection.json` into Postman to try the endpoints. Postman keeps the login cookie for the protected `/api/auth/me` request.
 
-Admin accounts are not created through public registration. The database role is assigned by trusted setup so a public request cannot grant itself administrator access.
+The Admin registration form generates a random numeric Admin ID and submits it with the account details. Profile images accept JPG, PNG, or WebP files up to 5 MB and are stored in the ignored `backend/uploads` folder.
 

@@ -1,0 +1,227 @@
+{
+  "info": {
+    "name": "Uni-Fix Sprint 4 - Maintenance Requests",
+    "description": "Checks maintenance request CRUD and access for student, staff, and admin roles. Admin registration uses a generated numeric Unique ID.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "testPassword", "value": "SecurePass123" },
+    { "key": "studentEmail", "value": "" },
+    { "key": "staffEmail", "value": "" },
+    { "key": "staffRequestId", "value": "" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "requestId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('API is healthy', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('ok'); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Register student",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Student registration succeeds', function () { pm.response.to.have.status(201); });",
+        "const body = pm.response.json();",
+        "pm.test('Account has the student role', function () { pm.expect(body.user.role).to.eql('student'); });",
+        "pm.collectionVariables.set('studentEmail', body.user.email);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": { "mode": "formdata", "formdata": [{"key":"name","value":"Sprint 4 Student","type":"text"},{"key":"email","value":"{{$randomEmail}}","type":"text"},{"key":"password","value":"{{testPassword}}","type":"text"},{"key":"role","value":"student","type":"text"},{"key":"profilePicture","type":"file","src":"postman/assets/profile-test.png"}] },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Login student",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Student login succeeds', function () { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Set-Cookie')).to.include('token='); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Create maintenance request",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Student can create a request', function () { pm.response.to.have.status(201); });",
+        "const createdRequest = pm.response.json().request;",
+        "pm.collectionVariables.set('requestId', String(createdRequest.id));",
+        "pm.test('New request starts as pending', function () { pm.expect(createdRequest.status).to.eql('pending'); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Classroom light needs repair\",\n  \"description\": \"The light in the classroom is not working.\",\n  \"category\": \"Electrical\",\n  \"location\": \"Block A, Room 101\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/requests"
+      }
+    },
+    {
+      "name": "Student views own requests",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Student can view their requests', function () { pm.response.to.have.status(200); });",
+        "pm.test('Student can see the request they created', function () { const id = Number(pm.collectionVariables.get('requestId')); pm.expect(pm.response.json().some((item) => item.id === id)).to.eql(true); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/requests" }
+    },
+    {
+      "name": "Student updates own pending request",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Student can update an owned pending request', function () { pm.response.to.have.status(200); });"
+      ] } }],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Classroom light repair request\",\n  \"description\": \"The ceiling light in this classroom is not working.\",\n  \"category\": \"Electrical\",\n  \"location\": \"Block A, Room 101\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/requests/{{requestId}}"
+      }
+    },
+    {
+      "name": "Register staff",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Staff registration succeeds', function () { pm.response.to.have.status(201); });",
+        "const body = pm.response.json();",
+        "pm.test('Account has the staff role', function () { pm.expect(body.user.role).to.eql('staff'); });",
+        "pm.collectionVariables.set('staffEmail', body.user.email);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": { "mode": "formdata", "formdata": [{"key":"name","value":"Sprint 4 Staff","type":"text"},{"key":"email","value":"{{$randomEmail}}","type":"text"},{"key":"password","value":"{{testPassword}}","type":"text"},{"key":"role","value":"staff","type":"text"},{"key":"profilePicture","type":"file","src":"postman/assets/profile-test.png"}] },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Login staff",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Staff login succeeds', function () { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Set-Cookie')).to.include('token='); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{staffEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Staff views requests",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Staff can view their requests', function () { pm.response.to.have.status(200); });",
+        "pm.test('Staff cannot see the student request', function () { const id = Number(pm.collectionVariables.get('requestId')); pm.expect(pm.response.json().some((item) => item.id === id)).to.eql(false); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/requests" }
+    },
+    {
+      "name": "Staff creates own request",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Staff can create a request', function () { pm.response.to.have.status(201); });",
+        "pm.collectionVariables.set('staffRequestId', String(pm.response.json().request.id));"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Staff office chair needs repair\",\n  \"description\": \"The chair in my office is broken.\",\n  \"category\": \"Furniture\",\n  \"location\": \"Staff Office 12\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/requests"
+      }
+    },
+    {
+      "name": "Staff edits own request",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Staff can edit their own pending request', function () { pm.response.to.have.status(200); });"
+      ] } }],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Staff office chair repair request\",\n  \"description\": \"The chair in my office needs repair.\",\n  \"category\": \"Furniture\",\n  \"location\": \"Staff Office 12\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/requests/{{staffRequestId}}"
+      }
+    },
+    {
+      "name": "Register admin",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+          "pm.collectionVariables.set('adminUniqueId', String(Math.floor(10000000 + Math.random() * 90000000)));"
+        ] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Admin registration succeeds', function () { pm.response.to.have.status(201); });",
+        "const body = pm.response.json();",
+        "pm.test('Account has the admin role', function () { pm.expect(body.user.role).to.eql('admin'); });",
+        "pm.collectionVariables.set('adminEmail', body.user.email);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sprint 4 Admin\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"admin\",\n  \"uniqueId\": \"{{adminUniqueId}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Login admin",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Admin login succeeds', function () { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Set-Cookie')).to.include('token='); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Admin views student and staff requests",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Admin can view requests from both account roles', function () { pm.response.to.have.status(200); });",
+        "pm.test('Admin can see the student request', function () { const id = Number(pm.collectionVariables.get('requestId')); pm.expect(pm.response.json().some((item) => item.id === id)).to.eql(true); });",
+        "pm.test('Admin can see the staff request', function () { const id = Number(pm.collectionVariables.get('staffRequestId')); pm.expect(pm.response.json().some((item) => item.id === id)).to.eql(true); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/requests" }
+    },
+    {
+      "name": "Staff deletes own pending request",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Staff can delete their own pending request', function () { pm.response.to.have.status(200); });"
+      ] } }],
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/requests/{{staffRequestId}}" }
+    },
+    {
+      "name": "Admin updates request details",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Admin can update request details', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().request.title).to.eql('Classroom light repair completed'); });"
+      ] } }],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Classroom light repair completed\",\n  \"description\": \"The classroom light repair is complete.\",\n  \"category\": \"Electrical\",\n  \"location\": \"Block A, Room 101\",\n  \"status\": \"resolved\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/requests/{{requestId}}"
+      }
+    },
+    {
+      "name": "Admin deletes request",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Admin can delete a request', function () { pm.response.to.have.status(200); });"
+      ] } }],
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/requests/{{requestId}}" }
+    },
+    {
+      "name": "Logout admin",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Logout succeeds', function () { pm.response.to.have.status(200); });"
+      ] } }],
+      "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" }
+    },
+    {
+      "name": "Requests require login",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Unauthenticated request is blocked', function () { pm.response.to.have.status(401); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/requests" }
+    }
+  ]
+}

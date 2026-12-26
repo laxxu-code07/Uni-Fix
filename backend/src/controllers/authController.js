@@ -15,16 +15,43 @@ export async function register(req, res) {
     throw new AppError(validationError, 400);
   }
 
+  const role = req.body.role ?? "student";
+  if (role !== "admin" && !req.file) {
+    throw new AppError("A profile picture is required for student and staff accounts", 400);
+  }
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
-  const role = req.body.role ?? "student";
+  const uniqueId = req.body.uniqueId?.trim() || null;
+  const phone = req.body.phone?.trim() || null;
+  const department = req.body.department?.trim() || null;
   const existingUser = await findByEmail(email);
   if (existingUser) {
     throw new AppError("Email already registered", 409);
   }
 
   const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser({ name, email, passwordHash, role });
+  let user;
+  try {
+    user = await createUser({
+      name,
+      email,
+      passwordHash,
+      role,
+      uniqueId,
+      phone,
+      department,
+      profilePictureUrl: req.file ? `/uploads/profile-pictures/${req.file.filename}` : null,
+    });
+  } catch (error) {
+    if (error.code === "23505" && error.constraint === "users_unique_id_key") {
+      throw new AppError("This Unique ID has already been used", 409);
+    }
+    if (error.code === "23505" && error.constraint === "users_email_key") {
+      throw new AppError("Email already registered", 409);
+    }
+    throw error;
+  }
+
   res.status(201).json({ message: "Registered successfully", user });
 }
 
@@ -53,6 +80,11 @@ export async function login(req, res) {
       name: user.name,
       email: user.email,
       role: user.role,
+      unique_id: user.unique_id,
+      phone: user.phone,
+      department: user.department,
+      profile_picture_url: user.profile_picture_url,
+      created_at: user.created_at,
     },
   });
 }

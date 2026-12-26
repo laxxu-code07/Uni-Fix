@@ -1,14 +1,14 @@
-
 {
   "info": {
     "name": "Uni-Fix Sprint 1 - JWT Authentication",
-    "description": "Checks health, student and staff registration, blocked admin self-registration, login, the protected profile route, and logout.",
+    "description": "Checks health, student/staff/Admin registration, login, the protected profile route, and logout. Admin registration uses a generated numeric Unique ID.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8000" },
     { "key": "testEmail", "value": "" },
     { "key": "testStaffEmail", "value": "" },
+    { "key": "testAdminEmail", "value": "" },
     { "key": "testPassword", "value": "SecurePass123" }
   ],
   "item": [
@@ -30,8 +30,8 @@
       ] } }],
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"student\"\n}", "options": { "raw": { "language": "json" } } },
+        "header": [],
+        "body": { "mode": "formdata", "formdata": [{"key":"name","value":"Test Student","type":"text"},{"key":"email","value":"{{$randomEmail}}","type":"text"},{"key":"password","value":"{{testPassword}}","type":"text"},{"key":"role","value":"student","type":"text"},{"key":"profilePicture","type":"file","src":"postman/assets/profile-test.png"}] },
         "url": "{{baseUrl}}/api/auth/register"
       }
     },
@@ -45,20 +45,27 @@
       ] } }],
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Staff\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"staff\"\n}", "options": { "raw": { "language": "json" } } },
+        "header": [],
+        "body": { "mode": "formdata", "formdata": [{"key":"name","value":"Test Staff","type":"text"},{"key":"email","value":"{{$randomEmail}}","type":"text"},{"key":"password","value":"{{testPassword}}","type":"text"},{"key":"role","value":"staff","type":"text"},{"key":"profilePicture","type":"file","src":"postman/assets/profile-test.png"}] },
         "url": "{{baseUrl}}/api/auth/register"
       }
     },
     {
-      "name": "Reject admin self-registration",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-        "pm.test('Public admin registration is rejected', function () { pm.response.to.have.status(400); });"
+      "name": "Register admin",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+          "pm.collectionVariables.set('adminUniqueId', String(Math.floor(10000000 + Math.random() * 90000000)));"
+        ] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Admin registration succeeds', function () { pm.response.to.have.status(201); });",
+        "const body = pm.response.json();",
+        "pm.test('New account has the admin role', function () { pm.expect(body.user.role).to.eql('admin'); });",
+        "pm.collectionVariables.set('testAdminEmail', body.user.email);"
       ] } }],
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Admin\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"admin\"\n}", "options": { "raw": { "language": "json" } } },
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Admin\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"admin\",\n  \"uniqueId\": \"{{adminUniqueId}}\"\n}", "options": { "raw": { "language": "json" } } },
         "url": "{{baseUrl}}/api/auth/register"
       }
     },
@@ -94,6 +101,27 @@
       "name": "Current user after logout",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
         "pm.test('Protected route returns 401 after logout', function () { pm.response.to.have.status(401); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+    },
+    {
+      "name": "Admin login",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Admin login returns 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Login response has the admin role', function () { pm.expect(pm.response.json().user.role).to.eql('admin'); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testAdminEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Admin current user",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Admin current-user route returns 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Current user has the admin role', function () { pm.expect(pm.response.json().user.role).to.eql('admin'); });"
       ] } }],
       "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
     }
