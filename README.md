@@ -1,40 +1,50 @@
 # Uni-Fix
 
-Uni-Fix is a web-based campus maintenance request system for students, staff, and administrators.
+Uni-Fix is a campus maintenance request web application. Students and staff can report campus issues and follow their progress. Administrators can review requests and manage user accounts.
 
-## Sprint 1: JWT authentication
+## Features
 
-Sprint 1 builds the backend authentication foundation for Uni-Fix. It provides account registration, login, logout, and a protected current-user endpoint. Passwords are hashed with bcrypt, and signed JWTs are stored in HTTP-only cookies.
+- Student/staff and admin registration and login
+- Role-based access for student/staff and admin actions
+- Profile management with profile picture uploads
+- Maintenance request creation, viewing, editing, status updates, and deletion
+- Responsive pages for desktop and mobile screens
 
-### Requirements
+## Technology
 
-- Node.js 20 or newer
-- PostgreSQL
+- **Frontend:** React, Vite, Tailwind CSS
+- **Backend:** Node.js, Express
+- **Database:** PostgreSQL
+- **API testing:** Postman
 
-### Setup
+## Run locally
 
-1. Open a terminal in `backend` and install the packages with `npm install`.
-2. Create a PostgreSQL database named `unifix`.
-3. Copy `.env.example` to `.env` and set `DATABASE_URL` and a long random `JWT_SECRET`.
-4. Start the API with `npm run dev`.
+You need Node.js and PostgreSQL installed.
 
-The API listens on `http://localhost:8000`. It creates the `users` table at startup.
+1. Create a PostgreSQL database named `unifix`.
+2. In a terminal, go to the backend folder and install its packages:
 
-### Authentication endpoints
+   ```powershell
+   cd backend
+   npm install
+   Copy-Item .env.example .env
+   ```
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `POST` | `/api/auth/register` | Register a student, staff, or Admin account using multipart form data; Student/Staff need a profile picture and Admin pictures are optional |
-| `POST` | `/api/auth/login` | Sign in and receive an HTTP-only JWT cookie |
-| `POST` | `/api/auth/logout` | Clear the authentication cookie |
-| `GET` | `/api/auth/me` | Return the signed-in user's public profile |
-| `PATCH` | `/api/users/me` | Update your profile fields and optional/new profile picture |
-| `GET` | `/api/users` | Admin-only list of accounts |
-| `PATCH` | `/api/users/:id` | Admin-only update of an account's role and profile fields |
-| `DELETE` | `/api/users/:id` | Admin-only delete of an account and its requests |
-| `GET` | `/api/health` | Check that the API is running |
+3. Edit `backend/.env` and set your PostgreSQL `DATABASE_URL` and a private `JWT_SECRET`.
+4. Start the backend:
 
-Import `postman/Uni-Fix Sprint 1.postman_collection.json` into Postman to try the endpoints. Postman keeps the login cookie for the protected `/api/auth/me` request.
+   ```powershell
+   npm run dev
+   ```
 
-The Admin registration form generates a random numeric Admin ID and submits it with the account details. Profile images accept JPG, PNG, or WebP files up to 5 MB and are stored in the ignored `backend/uploads` folder.
+5. In a second terminal, install and start the frontend:
 
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+Vite prints the local frontend address in the terminal. The API runs at `http://localhost:8000` by default.
+
+Do not commit your `.env` file or share its database password or JWT secret.
