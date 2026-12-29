@@ -58,7 +58,7 @@ export default function Register() {
           <Field id="unique-id" label="Unique ID" name="uniqueId" placeholder="Enter a Unique ID" autoComplete="off" required />
         </div>
 
-        <p className="field-hint">For this prototype, enter any unused ID. It is not checked against campus records.</p>
+        <p className="field-hint">Enter the one-time Unique ID assigned by your campus administrator.</p>
         <InfoNotice>Register with the details that match your campus account.</InfoNotice>
 
         <div className="form-grid">

@@ -20,10 +20,10 @@ export default function Terms() {
     <AuthLayout className="terms-content">
       <section className="terms-card">
         <div>
-          <p className="eyebrow">SAMPLE TERMS · PROTOTYPE ONLY</p>
+          <p className="eyebrow">CAMPUS SERVICE GUIDELINES</p>
           <h2>Terms and Conditions</h2>
           <p className="terms-disclaimer">
-            These sample guidelines are for the Uni-Fix prototype demonstration only. They are not an approved college policy.
+            These guidelines explain how UniFix accounts and maintenance requests should be used.
           </p>
           <ul className="terms-list">
             {sampleGuidelines.map((guideline) => (

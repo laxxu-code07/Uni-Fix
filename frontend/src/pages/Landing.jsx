@@ -31,7 +31,7 @@ export default function Landing() {
             <Link className="secondary-button" to="/register/admin">Admin registration</Link>
           </article>
         </div>
-        <p className="contact-hint">Need your Unique ID? For this prototype, any unused value is accepted.</p>
+        <p className="contact-hint">Need help finding your Unique ID? Contact your campus administrator.</p>
       </div>
     </AuthLayout>
   );
