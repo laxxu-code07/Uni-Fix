@@ -9,39 +9,55 @@ import PrimaryButton from "../components/ui/PrimaryButton.jsx";
 
 export default function Login() {
   const location = useLocation();
-  const [role, setRole] = useState(() =>
-    new URLSearchParams(window.location.search).get("role") === "admin" ? "admin" : "student",
-  );
   const [message, setMessage] = useState(location.state?.notice ?? "");
   const [messageType, setMessageType] = useState(location.state?.notice ? "success" : "error");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const { setUser } = useAuth();
   const navigate = useNavigate();
+
+  function clearFieldError(event) {
+    const fieldName = event.target.name;
+    if (!fieldName) return;
+    setFieldErrors((current) => {
+      if (!current[fieldName]) return current;
+      const next = { ...current };
+      delete next[fieldName];
+      return next;
+    });
+    setMessage("");
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
     setMessage("");
     setMessageType("error");
-    setSubmitting(true);
     const values = new FormData(event.currentTarget);
+    const email = String(values.get("email") ?? "").trim();
+    const password = String(values.get("password") ?? "");
+    const errors = {};
+
+    if (!email) errors.email = "Enter your email address.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email address.";
+    if (!password) errors.password = "Enter your password.";
+
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    setSubmitting(true);
+    setUser(null);
 
     try {
-      const result = await loginAccount({
-        email: values.get("email"),
-        password: values.get("password"),
-      });
-      const isExpectedRole = role === "admin"
-        ? result.user.role === "admin"
-        : ["student", "staff"].includes(result.user.role);
-
-      if (!isExpectedRole) {
+      const result = await loginAccount({ email, password });
+      if (!result.user || !["student", "staff", "admin"].includes(result.user.role)) {
         await logoutAccount().catch(() => {});
-        throw new Error(`This account is registered as ${result.user.role}. Choose the matching workspace.`);
+        throw new Error("The login response did not include a valid account role. Please try again.");
       }
 
       setUser(result.user);
       navigate("/dashboard", { replace: true });
     } catch (error) {
+      setUser(null);
       setMessage(error.message);
     } finally {
       setSubmitting(false);
@@ -53,27 +69,14 @@ export default function Login() {
       <header className="page-heading">
         <p className="eyebrow">WELCOME BACK</p>
         <h2>Login to UniFix</h2>
-        <p>Your next campus fix starts here. Choose your workspace to continue.</p>
+        <p>Use your Uni-Fix account to continue to your workspace.</p>
       </header>
 
-      <div className="role-tabs" role="group" aria-label="Choose account type">
-        <button type="button" className={role === "student" ? "selected" : ""} onClick={() => setRole("student")} aria-pressed={role === "student"}>
-          Student / Staff
-        </button>
-        <button type="button" className={role === "admin" ? "selected" : ""} onClick={() => setRole("admin")} aria-pressed={role === "admin"}>
-          Admin
-        </button>
-      </div>
+      <InfoNotice>Students, staff, and admins all sign in here. Your account role determines the workspace access you receive.</InfoNotice>
 
-      <InfoNotice>
-        {role === "student"
-          ? "Student / Staff login opens your personal dashboard."
-          : "Admin login opens the administration workspace."}
-      </InfoNotice>
-
-      <form className="form-stack login-form" onSubmit={handleSubmit}>
-        <Field id="login-email" label={role === "admin" ? "Work email" : "Email address"} type="email" name="email" autoComplete="email" placeholder="name@campus.edu" required />
-        <Field id="login-password" label="Password" type="password" name="password" autoComplete="current-password" placeholder="Enter your password" required />
+      <form className="form-stack login-form" onSubmit={handleSubmit} onChange={clearFieldError} noValidate>
+        <Field id="login-email" label="Email address" type="email" name="email" autoComplete="email" placeholder="name@campus.edu" required error={fieldErrors.email} />
+        <Field id="login-password" label="Password" type="password" name="password" autoComplete="current-password" placeholder="Enter your password" required error={fieldErrors.password} />
 
         <div className="login-options">
           <label className="check-label"><input type="checkbox" name="remember" /> <span>Remember me</span></label>

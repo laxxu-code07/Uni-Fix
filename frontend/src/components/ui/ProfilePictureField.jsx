@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const maxFileSize = 5 * 1024 * 1024;
 
-export default function ProfilePictureField({ id, name = "profilePicture", label, required = false, currentPicture = "" }) {
+export default function ProfilePictureField({ id, name = "profilePicture", label, required = false, currentPicture = "", error: fieldError = "" }) {
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
   const [previewUrl, setPreviewUrl] = useState("");
@@ -38,6 +38,7 @@ export default function ProfilePictureField({ id, name = "profilePicture", label
   }
 
   const image = previewUrl || currentPicture;
+  const visibleError = fieldError || error;
 
   return (
     <div className="form-field">
@@ -56,12 +57,12 @@ export default function ProfilePictureField({ id, name = "profilePicture", label
             accept="image/jpeg,image/png,image/webp"
             required={required}
             onChange={handleChange}
-            aria-describedby={`${id}-hint${error ? ` ${id}-error` : ""}`}
-            aria-invalid={Boolean(error)}
+            aria-describedby={`${id}-hint${visibleError ? ` ${id}-error` : ""}`}
+            aria-invalid={Boolean(visibleError)}
             className="field-control h-auto min-h-0 px-2 py-2 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-700"
           />
           <p id={`${id}-hint`} className="mt-1 text-xs font-normal text-slate-500">JPG, PNG, or WebP; up to 5 MB.</p>
-          {error && <p id={`${id}-error`} className="mt-1 text-xs text-red-700" role="alert">{error}</p>}
+          {visibleError && <p id={`${id}-error`} className="mt-1 text-xs text-red-700" role="alert">{visibleError}</p>}
         </div>
       </div>
     </div>

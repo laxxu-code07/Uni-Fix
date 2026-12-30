@@ -92,14 +92,13 @@ a { color: inherit; }
 .secondary-button:hover { background: #f3f6fb; color: var(--ink); }
 .contact-hint { margin: 0; color: #687790; font-size: 10px; line-height: 1.5; }
 
-.role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 12px; border-radius: 9px; padding: 4px; background: #edf1f7; }
-.role-tabs button { min-height: 34px; border: 0; border-radius: 7px; background: transparent; color: #718097; cursor: pointer; font-size: 11px; font-weight: 600; }
-.role-tabs button.selected { color: #2457c9; }
 .info-notice { display: flex; align-items: flex-start; gap: 9px; border-radius: 8px; padding: 11px 12px; background: #f1f5ff; color: var(--brand-blue); font-size: 11px; line-height: 1.5; }
 .info-notice img { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 1px; }
 .form-stack { display: flex; flex-direction: column; gap: 12px; }
 .form-field { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
 .field-label { color: #304158; font-size: 12px; font-weight: 600; line-height: 1.4; }
+.field-error { margin: -1px 0 0; color: #9e3030; font-size: 10px; line-height: 1.4; }
+.field-control[aria-invalid="true"] { border-color: #c94b4b; }
 .field-control { width: 100%; min-height: 44px; border: 1px solid #dfe6ef; border-radius: 8px; padding: 10px 12px; background: #fbfcfe; color: var(--ink); font-size: 12px; line-height: 1.45; }
 .password-control { position: relative; display: block; }
 .password-control .field-control { padding-right: 58px; }
@@ -185,7 +184,6 @@ a { color: inherit; }
   .auth-stage { align-items: flex-start; padding: 22px 18px 36px; }
   .page-heading { margin-bottom: 18px; }
   .page-heading h2 { font-size: 29px; }
-  .role-tabs { margin-bottom: 14px; }
   .registration-cards { gap: 10px; }
   .registration-card { min-height: 150px; }
 }
