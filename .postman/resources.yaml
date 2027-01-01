@@ -1,0 +1,11 @@
+# Use this workspace to collaborate
+workspace:
+  id: 9fd2e460-5eef-4d51-8628-914a6214c467
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+localResources:
+  collections:
+    - ../frontend/postman/Uni-Fix Sprint 1.postman_collection.json
+    - ../frontend/postman/Uni-Fix Sprint 4.postman_collection.json
+    - ../frontend/postman/Uni-Fix Sprint 5.postman_collection.json

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 563" role="img" aria-labelledby="title desc">
+  <title id="title">Campus air conditioner</title>
+  <desc id="desc">An air conditioning unit blowing cool air into a room.</desc>
+  <defs>
+    <linearGradient id="wall" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#edf4ff"/>
+      <stop offset="1" stop-color="#dce9fa"/>
+    </linearGradient>
+    <linearGradient id="unit" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#e6edf7"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="563" fill="url(#wall)"/>
+  <path d="M0 446h900v117H0z" fill="#e5eef9"/>
+  <path d="M0 446h900" stroke="#c5d5e9" stroke-width="4"/>
+  <rect x="222" y="130" width="456" height="172" rx="25" fill="#c6d6eb" opacity=".55"/>
+  <rect x="210" y="112" width="480" height="170" rx="24" fill="url(#unit)" stroke="#9eb3cd" stroke-width="5"/>
+  <path d="M249 221h401" stroke="#b5c5d9" stroke-width="7" stroke-linecap="round"/>
+  <path d="M268 244h360" stroke="#7f9cbe" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="641" cy="160" r="8" fill="#3168dd"/>
+  <path d="M305 340c-27 29-27 54 0 78m128-78c-27 29-27 54 0 78m128-78c-27 29-27 54 0 78" fill="none" stroke="#4283c5" stroke-width="12" stroke-linecap="round" opacity=".75"/>
+  <path d="M300 436h308" stroke="#b6c9e0" stroke-width="5" stroke-linecap="round"/>
+</svg>
