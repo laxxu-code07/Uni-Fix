@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { createRequest, deleteRequest, getRequests, updateRequest } from "../api/requestsApi.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -31,12 +31,13 @@ function formatDate(value) {
 export default function Requests() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [formOpen, setFormOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(searchParams.get("new") === "1");
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(blankForm);
   const [statusDrafts, setStatusDrafts] = useState({});
@@ -61,6 +62,12 @@ export default function Requests() {
   useEffect(() => {
     refreshRequests();
   }, []);
+
+  useEffect(() => {
+    const targetId = window.location.hash.slice(1);
+    if (!targetId || !requests.length) return;
+    document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [requests]);
 
   function openNewForm() {
     setEditing(null);
@@ -228,7 +235,7 @@ export default function Requests() {
               {requests.map((request) => {
                 const canUserManage = (isStudent || isStaff) && request.status === "pending";
                 return (
-                  <article key={request.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                  <article id={`request-${request.id}`} key={request.id} className="scroll-mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
