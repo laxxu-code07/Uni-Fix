@@ -6,17 +6,14 @@ import InfoNotice from "../components/ui/InfoNotice.jsx";
 import { Field, SelectField } from "../components/ui/Field.jsx";
 import PrimaryButton from "../components/ui/PrimaryButton.jsx";
 import ProfilePictureField from "../components/ui/ProfilePictureField.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 
 export default function AdminRegister() {
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [adminUniqueId] = useState(() => {
-    const randomValue = new Uint32Array(1);
-    window.crypto.getRandomValues(randomValue);
-    return String(10000000 + (randomValue[0] % 90000000));
-  });
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   function clearFieldError(event) {
     const fieldName = event.target.name;
@@ -65,11 +62,14 @@ export default function AdminRegister() {
       }
       details.append("role", "admin");
       await registerAccount(details);
-
-      navigate("/login", {
-        replace: true,
-        state: { notice: "Your admin account was created. Please log in to continue." },
-      });
+      if (user?.role === "admin") {
+        navigate("/admin/users", { replace: true, state: { notice: "Admin account created." } });
+      } else {
+        navigate("/login", {
+          replace: true,
+          state: { notice: "Your admin account was created. Please log in to continue." },
+        });
+      }
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -82,7 +82,7 @@ export default function AdminRegister() {
       <header className="page-heading">
         <p className="eyebrow">ADMIN ACCOUNT</p>
         <h2>Set up your workspace</h2>
-        <p>A random numeric ID is assigned to each admin account.</p>
+        <p>Admin accounts can be created during initial setup or by an authenticated admin.</p>
       </header>
 
       <form className="form-stack registration-form" onSubmit={handleSubmit} onChange={clearFieldError} noValidate>
@@ -97,12 +97,11 @@ export default function AdminRegister() {
           <option>Facilities and Maintenance</option>
           <option>Student Services</option>
         </SelectField>
-        <Field id="admin-unique-id" label="Admin ID (generated)" name="uniqueId" value={adminUniqueId} readOnly />
         <div className="form-grid">
           <Field id="admin-password" label="Password" name="password" type="password" autoComplete="new-password" minLength={8} placeholder="Create a password" required error={fieldErrors.password} />
           <Field id="admin-confirm-password" label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" minLength={8} placeholder="Re-enter password" required error={fieldErrors.confirmPassword} />
         </div>
-        <InfoNotice>Use at least 8 characters. Your numeric Admin ID is generated automatically.</InfoNotice>
+        <InfoNotice>Use at least 8 characters. A unique admin ID is assigned securely when the account is created.</InfoNotice>
         <label className="agreement-check">
           <input type="checkbox" name="agreement" required aria-invalid={fieldErrors.agreement ? "true" : undefined} aria-describedby={fieldErrors.agreement ? "admin-agreement-error" : undefined} />
           <span>By registering, you agree to the campus service guidelines and <Link to="/terms">privacy policy and terms</Link>.</span>

@@ -1,7 +1,7 @@
 import pool from "../config/db.js";
 
 const REQUEST_COLUMNS =
-  "id, title, description, category, location, status, created_by, created_at, updated_at";
+  "id, title, description, category, location, priority, status, created_by, created_at, updated_at";
 
 export async function findAllRequests({ userId, role }) {
   const result = role === "admin"
@@ -49,10 +49,10 @@ export async function updateAdminRequest(id, values) {
   const result = await pool.query(
     `UPDATE maintenance_requests
      SET title = $1, description = $2, category = $3, location = $4,
-         status = $5, updated_at = NOW()
-     WHERE id = $6
+         status = $5, priority = $6, updated_at = NOW()
+     WHERE id = $7
      RETURNING ${REQUEST_COLUMNS}`,
-    [values.title, values.description, values.category, values.location, values.status, id],
+    [values.title, values.description, values.category, values.location, values.status, values.priority, id],
   );
   return result.rows[0] ?? null;
 }

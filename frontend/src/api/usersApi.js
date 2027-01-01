@@ -16,5 +16,6 @@ async function requestUsers(path = "", { method = "GET", body } = {}) {
 }
 
 export function getUsers() { return requestUsers(); }
+export function generateRegistrationId() { return requestUsers("/ids", { method: "POST" }); }
 export function updateUser(id, values) { return requestUsers(`/${id}`, { method: "PATCH", body: values }); }
 export function deleteUser(id) { return requestUsers(`/${id}`, { method: "DELETE" }); }

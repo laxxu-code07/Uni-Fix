@@ -1,5 +1,10 @@
 import { AppError } from "../utils/AppError.js";
-import { deleteUserById, listUsers, updateOwnProfile, updateUserById } from "../models/userModel.js";
+import { deleteUserById, issueGeneratedUserId, listUsers, updateOwnProfile, updateUserById } from "../models/userModel.js";
+
+export async function generateRegistrationId(req, res) {
+  const generatedId = await issueGeneratedUserId(req.user.id);
+  res.status(201).json({ message: "Registration ID generated", ...generatedId });
+}
 
 export async function updateProfile(req, res) {
   const { name, phone, department } = req.body ?? {};

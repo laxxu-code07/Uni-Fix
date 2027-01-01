@@ -32,6 +32,13 @@ export function validateRequestStatus(status) {
   return null;
 }
 
+  export function validateRequestPriority(priority) {
+    if (!["normal", "high", "critical"].includes(priority)) {
+      return "Priority must be normal, high, or critical";
+    }
+    return null;
+  }
+
 export function cleanRequestDetails(body) {
   return {
     title: body.title.trim(),

@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   createRequest,
   deleteRequest,
+  getAdminDashboard,
   getRequest,
   listRequests,
   updateRequest,
@@ -12,6 +13,7 @@ import { requireRole } from "../middleware/requireRole.js";
 const router = Router();
 
 router.use(requireAuth);
+router.get("/admin/dashboard", requireRole("admin"), getAdminDashboard);
 router.get("/", listRequests);
 router.get("/:id", getRequest);
 router.post("/", requireRole("student", "staff"), createRequest);

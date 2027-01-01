@@ -1,8 +1,10 @@
 import { AppError } from "../utils/AppError.js";
 import * as Requests from "../models/maintenanceRequestModel.js";
+import { getAdminDashboardData } from "../models/adminDashboardModel.js";
 import {
   cleanRequestDetails,
   validateRequestDetails,
+  validateRequestPriority,
   validateRequestStatus,
 } from "../utils/requestValidator.js";
 
@@ -28,6 +30,10 @@ export async function listRequests(req, res) {
   res.json(requests);
 }
 
+export async function getAdminDashboard(_req, res) {
+  res.json(await getAdminDashboardData());
+}
+
 export async function getRequest(req, res) {
   const request = await Requests.findRequestById(parseId(req.params.id));
   if (!request || (req.user.role !== "admin" && request.created_by !== req.user.id)) {
@@ -37,6 +43,9 @@ export async function getRequest(req, res) {
 }
 
 export async function createRequest(req, res) {
+  if (Object.hasOwn(req.body ?? {}, "priority")) {
+    throw new AppError("Only admins can change request priority", 403);
+  }
   const values = ensureValidDetails(req.body);
   const request = await Requests.createRequest({ ...values, userId: req.user.id });
   res.status(201).json({ message: "Request created successfully", request });
@@ -54,8 +63,8 @@ export async function updateRequest(req, res) {
     if (current.status !== "pending") {
       throw new AppError("Only pending requests can be edited", 403);
     }
-    if (Object.hasOwn(req.body ?? {}, "status")) {
-      throw new AppError("Students and Staff cannot change request status", 403);
+    if (Object.hasOwn(req.body ?? {}, "status") || Object.hasOwn(req.body ?? {}, "priority")) {
+      throw new AppError("Students and Staff cannot change request status or priority", 403);
     }
     const values = ensureValidDetails(req.body);
     const request = await Requests.updateOwnRequest(id, values, req.user.id);
@@ -69,7 +78,10 @@ export async function updateRequest(req, res) {
     const status = req.body?.status ?? current.status;
     const statusError = validateRequestStatus(status);
     if (statusError) throw new AppError(statusError, 400);
-    const request = await Requests.updateAdminRequest(id, { ...values, status });
+    const priority = req.body?.priority ?? current.priority ?? "normal";
+    const priorityError = validateRequestPriority(priority);
+    if (priorityError) throw new AppError(priorityError, 400);
+    const request = await Requests.updateAdminRequest(id, { ...values, status, priority });
     res.json({ message: "Request updated successfully", request });
     return;
   }

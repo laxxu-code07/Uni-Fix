@@ -8,6 +8,7 @@ const blankForm = {
   description: "",
   category: "",
   location: "",
+  priority: "normal",
   status: "pending",
 };
 
@@ -15,6 +16,12 @@ const statusLabels = {
   pending: "Pending",
   in_progress: "In progress",
   resolved: "Resolved",
+};
+
+const priorityLabels = {
+  normal: "Normal priority",
+  high: "High priority",
+  critical: "Critical priority",
 };
 
 function formatDate(value) {
@@ -84,6 +91,7 @@ export default function Requests() {
       description: request.description,
       category: request.category,
       location: request.location,
+      priority: request.priority ?? "normal",
       status: request.status,
     });
     setNotice("");
@@ -107,7 +115,10 @@ export default function Requests() {
         category: form.category,
         location: form.location,
       };
-      if (editing && isAdmin) details.status = form.status;
+      if (editing && isAdmin) {
+        details.status = form.status;
+        details.priority = form.priority;
+      }
 
       if (editing) {
         await updateRequest(editing.id, details);
@@ -208,13 +219,22 @@ export default function Requests() {
                 </label>
             </>
             {isAdmin && editing && (
-              <label className="grid gap-1.5 text-sm font-medium">Status
-                <select name="status" value={form.status} onChange={updateField} className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal">
-                  <option value="pending">Pending</option>
-                  <option value="in_progress">In progress</option>
-                  <option value="resolved">Resolved</option>
-                </select>
-              </label>
+              <>
+                <label className="grid gap-1.5 text-sm font-medium">Status
+                  <select name="status" value={form.status} onChange={updateField} className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal">
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="resolved">Resolved</option>
+                  </select>
+                </label>
+                <label className="grid gap-1.5 text-sm font-medium">Priority
+                  <select name="priority" value={form.priority} onChange={updateField} className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal">
+                    <option value="normal">Normal</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option>
+                  </select>
+                </label>
+              </>
             )}
             <div className="flex gap-3 sm:col-span-2">
               <button disabled={saving} className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
@@ -241,6 +261,7 @@ export default function Requests() {
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 className="text-lg font-semibold">{request.title}</h2>
                           <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold capitalize text-blue-700">{statusLabels[request.status] ?? request.status}</span>
+                          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${request.priority === "critical" ? "bg-red-50 text-red-700" : request.priority === "high" ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-600"}`}>{priorityLabels[request.priority] ?? priorityLabels.normal}</span>
                         </div>
                         <p className="mt-2 text-sm text-slate-600">{request.description}</p>
                       </div>

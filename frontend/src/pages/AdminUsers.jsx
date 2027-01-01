@@ -53,7 +53,10 @@ export default function AdminUsers() {
       <section className="mx-auto max-w-7xl">
         <Link to="/dashboard" className="text-sm text-blue-700 hover:underline">← Back to dashboard</Link>
         <p className="mt-7 text-xs font-semibold uppercase tracking-widest text-blue-700">Admin workspace</p>
-        <h1 className="mt-2 text-3xl font-bold">User accounts</h1>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl font-bold">User accounts</h1>
+          <Link to="/register/admin" className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white no-underline hover:bg-blue-800">Create admin account</Link>
+        </div>
         <p className="mt-2 text-slate-600">View accounts, update roles, and remove accounts when needed.</p>
         {error && <p className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
         {notice && <p className="mt-5 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700" role="status">{notice}</p>}

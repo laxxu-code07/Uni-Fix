@@ -41,11 +41,70 @@ export async function initializeDatabase() {
       description TEXT NOT NULL,
       category VARCHAR(60) NOT NULL,
       location VARCHAR(160) NOT NULL,
+      priority VARCHAR(10) NOT NULL DEFAULT 'normal',
       status VARCHAR(20) NOT NULL DEFAULT 'pending'
         CHECK (status IN ('pending', 'in_progress', 'resolved')),
       created_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
+  `);
+
+  await pool.query(`
+    ALTER TABLE maintenance_requests
+      ADD COLUMN IF NOT EXISTS priority VARCHAR(10) NOT NULL DEFAULT 'normal';
+    UPDATE maintenance_requests SET priority = 'normal' WHERE priority IS NULL;
+    ALTER TABLE maintenance_requests ALTER COLUMN priority SET DEFAULT 'normal';
+    ALTER TABLE maintenance_requests ALTER COLUMN priority SET NOT NULL;
+
+    DO $$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'maintenance_requests_priority_check'
+          AND conrelid = 'maintenance_requests'::regclass
+      ) THEN
+        ALTER TABLE maintenance_requests
+          ADD CONSTRAINT maintenance_requests_priority_check
+          CHECK (priority IN ('normal', 'high', 'critical'));
+      END IF;
+    END
+    $$;
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS generated_user_ids (
+      unique_id VARCHAR(100) PRIMARY KEY,
+      created_by INTEGER NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      used_by INTEGER UNIQUE REFERENCES users(id) ON DELETE SET NULL,
+      used_at TIMESTAMPTZ,
+      CONSTRAINT generated_user_ids_created_by_fkey
+        FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `);
+
+  await pool.query(`
+    DO $$
+    BEGIN
+      IF EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'generated_user_ids_created_by_fkey'
+          AND conrelid = 'generated_user_ids'::regclass
+          AND confdeltype <> 'c'
+      ) THEN
+        ALTER TABLE generated_user_ids DROP CONSTRAINT generated_user_ids_created_by_fkey;
+      END IF;
+      IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'generated_user_ids_created_by_fkey'
+          AND conrelid = 'generated_user_ids'::regclass
+      ) THEN
+        ALTER TABLE generated_user_ids
+          ADD CONSTRAINT generated_user_ids_created_by_fkey
+          FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE;
+      END IF;
+    END
+    $$;
   `);
 }
