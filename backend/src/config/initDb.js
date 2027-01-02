@@ -124,11 +124,24 @@ export async function initializeDatabase() {
       unique_id VARCHAR(100) PRIMARY KEY,
       created_by INTEGER NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '30 days'),
       used_by INTEGER UNIQUE REFERENCES users(id) ON DELETE SET NULL,
       used_at TIMESTAMPTZ,
       CONSTRAINT generated_user_ids_created_by_fkey
         FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE
     )
+  `);
+
+  await pool.query(`
+    ALTER TABLE generated_user_ids
+      ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+    UPDATE generated_user_ids
+      SET expires_at = created_at + INTERVAL '30 days'
+      WHERE expires_at IS NULL;
+    ALTER TABLE generated_user_ids
+      ALTER COLUMN expires_at SET DEFAULT (NOW() + INTERVAL '30 days');
+    ALTER TABLE generated_user_ids
+      ALTER COLUMN expires_at SET NOT NULL;
   `);
 
   await pool.query(`

@@ -240,6 +240,7 @@ function AdminDashboard({ user, onLogout }) {
   const [error, setError] = useState("");
   const [generatingId, setGeneratingId] = useState(false);
   const [generatedId, setGeneratedId] = useState("");
+  const [generatedIdExpiresAt, setGeneratedIdExpiresAt] = useState("");
   const [copyNotice, setCopyNotice] = useState("");
 
   async function loadDashboard() {
@@ -264,6 +265,7 @@ function AdminDashboard({ user, onLogout }) {
     try {
       const result = await generateRegistrationId();
       setGeneratedId(result.unique_id);
+      setGeneratedIdExpiresAt(result.expires_at);
     } catch (generateError) {
       setError(generateError.message || "Could not generate a registration ID.");
     } finally {
@@ -354,7 +356,7 @@ function AdminDashboard({ user, onLogout }) {
           </div>
 
           {error && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert"><span>{error}</span><button type="button" onClick={loadDashboard} className="rounded-md border border-red-300 px-3 py-1.5 font-semibold">Try again</button></div>}
-          {generatedId && <section className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-blue-200 bg-white p-3 text-sm" aria-live="polite"><div><p className="font-semibold">New single-use registration ID</p><p className="mt-1 font-mono text-lg tracking-wider text-[#3168DD]">{generatedId}</p><p className="mt-1 text-xs text-slate-600">Share this ID with one Student or Staff member. It expires after registration.</p></div><button type="button" onClick={copyGeneratedId} className="rounded-md border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50">Copy ID</button>{copyNotice && <span className="text-xs text-slate-600" role="status">{copyNotice}</span>}</section>}
+          {generatedId && <section className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-blue-200 bg-white p-3 text-sm" aria-live="polite"><div><p className="font-semibold">New single-use registration ID</p><p className="mt-1 font-mono text-lg tracking-wider text-[#3168DD]">{generatedId}</p><p className="mt-1 text-xs text-slate-600">Share this ID with one Student or Staff member. It expires {generatedIdExpiresAt ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kathmandu" }).format(new Date(generatedIdExpiresAt)) : "in 30 days"}, or after successful registration.</p></div><button type="button" onClick={copyGeneratedId} className="rounded-md border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50">Copy ID</button>{copyNotice && <span className="text-xs text-slate-600" role="status">{copyNotice}</span>}</section>}
 
           <section className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-6" aria-label="Request summary">
             {cards.map(([label, count, hint, icon, tone]) => (

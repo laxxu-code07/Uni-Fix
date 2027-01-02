@@ -145,13 +145,18 @@ try {
   check("Resolved request feedback is stored once and visible to its owner and admins", resolveForFeedback.response.status === 200 && feedbackSubmitted.response.status === 201 && feedbackSubmitted.payload.feedback.rating === 5 && duplicateFeedback.response.status === 409 && feedbackRequestList.payload.find((item) => item.id === createdViaApi.payload.request.id)?.feedback?.rating === 5 && reviewedFeedback.response.status === 200 && reviewedFeedback.payload.feedback.some((item) => item.request_id === createdViaApi.payload.request.id && item.submitted_by === "Dashboard Test Student"));
 
   const generated = await api("/api/users/ids", { method: "POST", cookie: adminCookie });
-  check("Admin can issue an eight-digit registration ID", generated.response.status === 201 && /^\d{8}$/.test(generated.payload.unique_id));
+  check("Admin can issue an eight-digit ID with a future expiry", generated.response.status === 201 && /^\d{8}$/.test(generated.payload.unique_id) && new Date(generated.payload.expires_at).getTime() > Date.now());
   const registered = await api("/api/auth/register", { method: "POST", body: registrationForm("Generated ID Student", `issued-student-${suffix}@example.test`, generated.payload.unique_id) });
   check("Issued ID registers a Student account", registered.response.status === 201 && registered.payload.user.unique_id === generated.payload.unique_id && registered.payload.user.role === "student");
   createdUserIds.push(registered.payload.user.id);
   if (registered.payload.user.profile_picture_url) uploadedPaths.push(registered.payload.user.profile_picture_url);
   const replay = await api("/api/auth/register", { method: "POST", body: registrationForm("Replay Student", `replay-${suffix}@example.test`, generated.payload.unique_id) });
   check("Issued registration ID cannot be reused", replay.response.status === 403);
+  const expiringId = await api("/api/users/ids", { method: "POST", cookie: adminCookie });
+  await pool.query("UPDATE generated_user_ids SET expires_at = NOW() - INTERVAL '1 second' WHERE unique_id = $1", [expiringId.payload.unique_id]);
+  const expiredIdRegistration = await api("/api/auth/register", { method: "POST", body: registrationForm("Expired ID Student", `expired-student-${suffix}@example.test`, expiringId.payload.unique_id) });
+  const unknownIdRegistration = await api("/api/auth/register", { method: "POST", body: registrationForm("Unknown ID Student", `unknown-student-${suffix}@example.test`, `UNKNOWN-${suffix}`) });
+  check("Expired and unissued registration IDs are rejected", expiredIdRegistration.response.status === 403 && unknownIdRegistration.response.status === 403);
 
   const secondAdminForm = new FormData();
   secondAdminForm.set("name", "Admin Created Account");
