@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { createRequest, deleteRequest, getRequests, submitRequestFeedback, updateRequest } from "../api/requestsApi.js";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -51,6 +51,7 @@ export default function Requests() {
   const [feedbackSavingId, setFeedbackSavingId] = useState(null);
   const [categoryFilter, setCategoryFilter] = useState(searchParams.get("category") ?? "");
   const [locationFilter, setLocationFilter] = useState(searchParams.get("location") ?? "");
+  const fileInputRef = useRef(null);
 
   const isStudent = user?.role === "student";
   const isStaff = user?.role === "staff";
@@ -103,6 +104,7 @@ export default function Requests() {
       priority: request.priority ?? "normal",
       status: request.status,
     });
+    if (fileInputRef.current) fileInputRef.current.value = "";
     setNotice("");
     setError("");
     setFormOpen(true);
@@ -124,16 +126,19 @@ export default function Requests() {
         category: form.category,
         location: form.location,
       };
+      const values = new FormData(event.currentTarget);
+      const selectedImage = values.get("requestImage");
+      const requestImage = selectedImage instanceof File && selectedImage.size > 0 ? selectedImage : null;
       if (editing && isAdmin) {
         details.status = form.status;
         details.priority = form.priority;
       }
 
       if (editing) {
-        await updateRequest(editing.id, details);
+        await updateRequest(editing.id, details, requestImage);
         setNotice("Request updated.");
       } else {
-        await createRequest(details);
+        await createRequest(details, requestImage);
         setNotice("Request submitted.");
       }
       setFormOpen(false);
@@ -262,6 +267,10 @@ export default function Requests() {
                 <label className="grid gap-1.5 text-sm font-medium">Location
                   <input name="location" value={form.location} onChange={updateField} minLength={2} maxLength={160} required className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="Building and room" />
                 </label>
+                {!isAdmin && <label className="grid gap-1.5 text-sm font-medium">Request image (optional)
+                  <input ref={fileInputRef} name="requestImage" type="file" accept="image/jpeg,image/png,image/webp" className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal" />
+                  <span className="text-xs font-normal text-slate-500">JPG, PNG, or WebP; up to 5 MB. Uploading a new image replaces the current one.</span>
+                </label>}
             </>
             {isAdmin && editing && (
               <>
@@ -309,6 +318,7 @@ export default function Requests() {
                           <span className={`rounded-full px-3 py-1 text-xs font-semibold ${request.priority === "critical" ? "bg-red-50 text-red-700" : request.priority === "high" ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-600"}`}>{priorityLabels[request.priority] ?? priorityLabels.normal}</span>
                         </div>
                         <p className="mt-2 text-sm text-slate-600">{request.description}</p>
+                        {request.image_path && <img src={`/api/requests/${request.id}/image`} alt={`Photo attached to ${request.title}`} loading="lazy" className="mt-3 max-h-72 max-w-full rounded-lg border border-slate-200 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
                       </div>
                       <p className="shrink-0 text-xs text-slate-500">{formatDate(request.created_at)}</p>
                     </div>

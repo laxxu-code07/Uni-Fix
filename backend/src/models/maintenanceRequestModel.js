@@ -1,9 +1,9 @@
 import pool from "../config/db.js";
 
 const REQUEST_COLUMNS =
-  "id, title, description, category, location, priority, status, created_by, created_at, updated_at";
+  "id, title, description, category, location, image_path, priority, status, created_by, created_at, updated_at";
 const ADMIN_REQUEST_COLUMNS =
-  "maintenance_requests.id, maintenance_requests.title, maintenance_requests.description, maintenance_requests.category, maintenance_requests.location, maintenance_requests.priority, maintenance_requests.status, maintenance_requests.created_by, maintenance_requests.created_at, maintenance_requests.updated_at";
+  "maintenance_requests.id, maintenance_requests.title, maintenance_requests.description, maintenance_requests.category, maintenance_requests.location, maintenance_requests.image_path, maintenance_requests.priority, maintenance_requests.status, maintenance_requests.created_by, maintenance_requests.created_at, maintenance_requests.updated_at";
 
 export async function findAllRequests({ userId, role }) {
   const result = role === "admin"
@@ -51,16 +51,16 @@ export async function findRequestById(id, { includeSubmitter = false } = {}) {
   return result.rows[0] ?? null;
 }
 
-export async function createRequest({ title, description, category, location, userId }) {
+export async function createRequest({ title, description, category, location, userId, imagePath = null }) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
     const result = await client.query(
       `INSERT INTO maintenance_requests
-         (title, description, category, location, created_by)
-       VALUES ($1, $2, $3, $4, $5)
+         (title, description, category, location, created_by, image_path)
+       VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING ${REQUEST_COLUMNS}`,
-      [title, description, category, location, userId],
+      [title, description, category, location, userId, imagePath],
     );
     const request = result.rows[0];
     await client.query(
@@ -79,14 +79,14 @@ export async function createRequest({ title, description, category, location, us
   }
 }
 
-export async function updateOwnRequest(id, values, userId) {
+export async function updateOwnRequest(id, values, userId, imagePath = null) {
   const result = await pool.query(
     `UPDATE maintenance_requests
      SET title = $1, description = $2, category = $3, location = $4,
-         updated_at = NOW()
-     WHERE id = $5 AND created_by = $6 AND status = 'pending'
+       image_path = COALESCE($5, image_path), updated_at = NOW()
+     WHERE id = $6 AND created_by = $7 AND status = 'pending'
      RETURNING ${REQUEST_COLUMNS}`,
-    [values.title, values.description, values.category, values.location, id, userId],
+    [values.title, values.description, values.category, values.location, imagePath, id, userId],
   );
   return result.rows[0] ?? null;
 }

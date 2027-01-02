@@ -16,7 +16,7 @@ const port = Number(process.env.PORT) || 8000;
 app.use(requestLogger);
 app.use(express.json());
 app.use(cookieParser());
-app.use("/uploads", express.static(path.resolve("uploads")));
+app.use("/uploads/profile-pictures", express.static(path.resolve("uploads/profile-pictures")));
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", message: "Uni-Fix API is healthy" });

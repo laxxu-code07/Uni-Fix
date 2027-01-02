@@ -41,6 +41,7 @@ export async function initializeDatabase() {
       description TEXT NOT NULL,
       category VARCHAR(60) NOT NULL,
       location VARCHAR(160) NOT NULL,
+      image_path TEXT,
       priority VARCHAR(10) NOT NULL DEFAULT 'normal',
       status VARCHAR(20) NOT NULL DEFAULT 'pending'
         CHECK (status IN ('pending', 'in_progress', 'resolved')),
@@ -51,6 +52,8 @@ export async function initializeDatabase() {
   `);
 
   await pool.query(`
+    ALTER TABLE maintenance_requests
+      ADD COLUMN IF NOT EXISTS image_path TEXT;
     ALTER TABLE maintenance_requests
       ADD COLUMN IF NOT EXISTS priority VARCHAR(10) NOT NULL DEFAULT 'normal';
     UPDATE maintenance_requests SET priority = 'normal' WHERE priority IS NULL;

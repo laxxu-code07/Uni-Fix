@@ -1,11 +1,12 @@
 async function request(path = "", { method = "GET", body } = {}) {
+  const isFormData = body instanceof FormData;
   let response;
   try {
     response = await fetch(`/api/requests${path}`, {
       method,
       credentials: "include",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: body && !isFormData ? { "Content-Type": "application/json" } : undefined,
+      body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
     });
   } catch {
     throw new Error("Could not reach the Uni-Fix API. Make sure the backend is running.");
@@ -42,12 +43,20 @@ export function getRequestFeedback() {
   return request("/feedback");
 }
 
-export function createRequest(details) {
-  return request("", { method: "POST", body: details });
+function requestBody(details, image) {
+  if (!image) return details;
+  const body = new FormData();
+  for (const [key, value] of Object.entries(details)) body.append(key, value);
+  body.append("requestImage", image);
+  return body;
 }
 
-export function updateRequest(id, details) {
-  return request(`/${id}`, { method: "PATCH", body: details });
+export function createRequest(details, image = null) {
+  return request("", { method: "POST", body: requestBody(details, image) });
+}
+
+export function updateRequest(id, details, image = null) {
+  return request(`/${id}`, { method: "PATCH", body: requestBody(details, image) });
 }
 
 export function deleteRequest(id) {
