@@ -102,6 +102,24 @@ export async function initializeDatabase() {
   `);
 
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS maintenance_request_feedback (
+      id BIGSERIAL PRIMARY KEY,
+      request_id INTEGER NOT NULL REFERENCES maintenance_requests(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+      comment VARCHAR(1000) NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CONSTRAINT maintenance_request_feedback_user_request_key UNIQUE (user_id, request_id)
+    )
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS maintenance_request_feedback_created_at_idx
+      ON maintenance_request_feedback (created_at DESC, id DESC)
+  `);
+
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS generated_user_ids (
       unique_id VARCHAR(100) PRIMARY KEY,
       created_by INTEGER NOT NULL,

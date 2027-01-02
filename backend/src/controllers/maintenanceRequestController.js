@@ -3,6 +3,7 @@ import * as Requests from "../models/maintenanceRequestModel.js";
 import { getAdminDashboardData } from "../models/adminDashboardModel.js";
 import {
   cleanRequestDetails,
+  validateRequestFeedback,
   validateRequestDetails,
   validateRequestPriority,
   validateRequestStatus,
@@ -40,6 +41,33 @@ export async function listRequestStatusHistory(req, res) {
     role: req.user.role,
   });
   res.json({ history });
+}
+
+export async function listRequestFeedback(_req, res) {
+  res.json({ feedback: await Requests.findAllRequestFeedback() });
+}
+
+export async function submitRequestFeedback(req, res) {
+  const requestId = parseId(req.params.id);
+  const validationError = validateRequestFeedback(req.body);
+  if (validationError) throw new AppError(validationError, 400);
+
+  try {
+    const feedback = await Requests.createRequestFeedback({
+      requestId,
+      userId: req.user.id,
+      rating: req.body.rating,
+      comment: req.body.comment?.trim() ?? "",
+    });
+    res.status(201).json({ message: "Feedback submitted", feedback });
+  } catch (error) {
+    if (error.code === "REQUEST_NOT_FOUND") throw new AppError(error.message, 404);
+    if (error.code === "FEEDBACK_REQUEST_NOT_RESOLVED") throw new AppError(error.message, 409);
+    if (error.code === "23505" && error.constraint === "maintenance_request_feedback_user_request_key") {
+      throw new AppError("You have already submitted feedback for this request", 409);
+    }
+    throw error;
+  }
 }
 
 export async function getRequest(req, res) {

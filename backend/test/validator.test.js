@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { validateRegister } from "../src/utils/validator.js";
-import { validateRequestPriority } from "../src/utils/requestValidator.js";
+import { validateRequestFeedback, validateRequestPriority } from "../src/utils/requestValidator.js";
 import { assertAnotherAdminRemains } from "../src/utils/adminInvariant.js";
 
 const validRegistration = {
@@ -45,4 +45,12 @@ test("request priority accepts only normal, high, and critical", () => {
 test("admin invariants prevent demotion or deletion of the last admin", () => {
   assert.equal(assertAnotherAdminRemains(2), undefined);
   assert.throws(() => assertAnotherAdminRemains(1), { code: "LAST_ADMIN_REQUIRED" });
+});
+
+test("request feedback validates ratings and comment length", () => {
+  assert.equal(validateRequestFeedback({ rating: 1, comment: "" }), null);
+  assert.equal(validateRequestFeedback({ rating: 5, comment: "Helpful repair" }), null);
+  assert.match(validateRequestFeedback({ rating: 0 }), /whole number from 1 to 5/);
+  assert.match(validateRequestFeedback({ rating: 3.5 }), /whole number from 1 to 5/);
+  assert.match(validateRequestFeedback({ rating: 4, comment: "x".repeat(1001) }), /no more than 1000/);
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { createRequest, deleteRequest, getRequests, updateRequest } from "../api/requestsApi.js";
+import { createRequest, deleteRequest, getRequests, submitRequestFeedback, updateRequest } from "../api/requestsApi.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
 const blankForm = {
@@ -48,6 +48,7 @@ export default function Requests() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(blankForm);
   const [statusDrafts, setStatusDrafts] = useState({});
+  const [feedbackSavingId, setFeedbackSavingId] = useState(null);
 
   const isStudent = user?.role === "student";
   const isStaff = user?.role === "staff";
@@ -163,6 +164,26 @@ export default function Requests() {
     }
   }
 
+  async function saveFeedback(event, request) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    setFeedbackSavingId(request.id);
+    setError("");
+    setNotice("");
+    try {
+      await submitRequestFeedback(request.id, {
+        rating: Number(values.get("rating")),
+        comment: String(values.get("comment") ?? "").trim(),
+      });
+      setNotice("Thank you. Your feedback has been submitted.");
+      await refreshRequests();
+    } catch (feedbackError) {
+      setError(feedbackError.message);
+    } finally {
+      setFeedbackSavingId(null);
+    }
+  }
+
   async function handleLogout() {
     try {
       await signOut();
@@ -273,6 +294,31 @@ export default function Requests() {
                       <span><strong>Location:</strong> {request.location}</span>
                       {isAdmin && <span><strong>Submitted by:</strong> user #{request.created_by}</span>}
                     </div>
+
+                    {!isAdmin && request.status === "resolved" && (
+                      <section className="mt-4 border-t border-slate-100 pt-4" aria-label={`Feedback for ${request.title}`}>
+                        {request.feedback ? (
+                          <div className="text-sm text-slate-600"><strong className="text-slate-800">Your feedback:</strong> {request.feedback.rating}/5{request.feedback.comment ? ` · ${request.feedback.comment}` : ""}</div>
+                        ) : (
+                          <form onSubmit={(event) => saveFeedback(event, request)} className="grid gap-3 sm:grid-cols-[10rem_minmax(0,1fr)_auto] sm:items-end">
+                            <label className="grid gap-1.5 text-sm font-medium">Rate this repair
+                              <select name="rating" required defaultValue="" className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal">
+                                <option value="" disabled>Select 1–5</option>
+                                <option value="5">5 — Excellent</option>
+                                <option value="4">4 — Good</option>
+                                <option value="3">3 — Okay</option>
+                                <option value="2">2 — Poor</option>
+                                <option value="1">1 — Very poor</option>
+                              </select>
+                            </label>
+                            <label className="grid gap-1.5 text-sm font-medium">Comment (optional)
+                              <input name="comment" maxLength={1000} className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="Share a brief comment" />
+                            </label>
+                            <button type="submit" disabled={feedbackSavingId === request.id} className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">{feedbackSavingId === request.id ? "Submitting…" : "Send feedback"}</button>
+                          </form>
+                        )}
+                      </section>
+                    )}
 
                     {isAdmin && (
                       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">

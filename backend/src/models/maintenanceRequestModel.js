@@ -11,7 +11,19 @@ export async function findAllRequests({ userId, role }) {
          WHERE created_by = $1 ORDER BY created_at DESC`,
         [userId],
       );
-  return result.rows;
+  if (role === "admin" || result.rows.length === 0) return result.rows;
+
+  const feedbackResult = await pool.query(
+    `SELECT request_id, rating, comment, created_at
+     FROM maintenance_request_feedback
+     WHERE user_id = $1 AND request_id = ANY($2)`,
+    [userId, result.rows.map((request) => request.id)],
+  );
+  const feedbackByRequest = new Map(feedbackResult.rows.map((feedback) => [feedback.request_id, feedback]));
+  return result.rows.map((request) => ({
+    ...request,
+    feedback: feedbackByRequest.get(request.id) ?? null,
+  }));
 }
 
 export async function findRequestById(id) {
@@ -113,6 +125,56 @@ export async function findRequestStatusHistory({ userId, role }) {
      ${ownerFilter}
      ORDER BY history.changed_at DESC, history.id DESC`,
     role === "admin" ? [] : [userId],
+  );
+  return result.rows;
+}
+
+function feedbackError(code, message) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
+
+export async function createRequestFeedback({ requestId, userId, rating, comment }) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const request = await client.query(
+      "SELECT created_by, status FROM maintenance_requests WHERE id = $1 FOR UPDATE",
+      [requestId],
+    );
+    if (!request.rowCount || request.rows[0].created_by !== userId) {
+      throw feedbackError("REQUEST_NOT_FOUND", "Request not found");
+    }
+    if (request.rows[0].status !== "resolved") {
+      throw feedbackError("FEEDBACK_REQUEST_NOT_RESOLVED", "Feedback is available only for resolved requests");
+    }
+    const result = await client.query(
+      `INSERT INTO maintenance_request_feedback (request_id, user_id, rating, comment)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, request_id, user_id, rating, comment, created_at, updated_at`,
+      [requestId, userId, rating, comment],
+    );
+    await client.query("COMMIT");
+    return result.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function findAllRequestFeedback() {
+  const result = await pool.query(
+    `SELECT feedback.id, feedback.request_id, feedback.user_id,
+            feedback.rating, feedback.comment, feedback.created_at,
+            requests.title AS request_title, requests.location AS request_location,
+            users.name AS submitted_by
+     FROM maintenance_request_feedback AS feedback
+     JOIN maintenance_requests AS requests ON requests.id = feedback.request_id
+     JOIN users ON users.id = feedback.user_id
+     ORDER BY feedback.created_at DESC, feedback.id DESC`,
   );
   return result.rows;
 }

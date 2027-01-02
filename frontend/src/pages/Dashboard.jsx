@@ -206,8 +206,8 @@ function StudentDashboard({ user, onLogout }) {
 
           <div className="mt-3 grid items-start gap-3 md:grid-cols-[minmax(0,2.55fr)_minmax(180px,1fr)]">
             <section className="flex flex-col justify-between gap-4 rounded-lg border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:p-4" aria-labelledby="feedback-heading">
-              <div><h2 id="feedback-heading" className="text-xs font-bold">Ready for your feedback</h2>{latestResolved ? <p className="mt-2 text-xs font-semibold">{latestResolved.title} · {requestReference(latestResolved.id)}</p> : <p className="mt-2 text-[10px] text-slate-500">Feedback is not available yet in Uni-Fix.</p>}<p className="mt-1 text-[9px] text-slate-500">The feedback feature has not been implemented yet.</p></div>
-              <button type="button" disabled className="shrink-0 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-400" title="Feedback feature is not implemented yet">Give feedback (unavailable)</button>
+              <div><h2 id="feedback-heading" className="text-xs font-bold">Request feedback</h2>{latestResolved ? <><p className="mt-2 text-xs font-semibold">{latestResolved.title} · {requestReference(latestResolved.id)}</p><p className="mt-1 text-[10px] text-slate-500">{latestResolved.feedback ? "Thank you — your feedback has been submitted." : "Your resolved request is ready for feedback."}</p></> : <p className="mt-2 text-[10px] text-slate-500">Feedback becomes available after one of your requests is resolved.</p>}</div>
+              {latestResolved && !latestResolved.feedback && <Link to={`/requests#request-${latestResolved.id}`} className="shrink-0 rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 no-underline hover:bg-blue-50">Give feedback</Link>}
             </section>
             <section className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm sm:p-4" aria-labelledby="need-fixed-heading">
               <h2 id="need-fixed-heading" className="text-xs font-bold">Need something fixed?</h2>
@@ -313,6 +313,7 @@ function AdminDashboard({ user, onLogout }) {
           <Link to="/dashboard" aria-current="page" className="shrink-0 rounded-lg bg-[#EEF3FF] px-2.5 py-2 text-[10px] font-semibold text-[#3168DD] no-underline">▦ &nbsp;Dashboard</Link>
           <button type="button" onClick={handleGenerateId} disabled={generatingId} className="shrink-0 rounded-lg px-2.5 py-2 text-left text-[10px] text-white hover:bg-white/10 disabled:opacity-60">＋ &nbsp;Generate ID</button>
           <Link to="/admin/users" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">Users</Link>
+          <Link to="/admin/feedback" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">Feedback</Link>
           <Link to="/requests" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">All Requests</Link>
           <Link to="/history" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">History</Link>
           <a href="#analytics" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">Analytics</a>
@@ -393,6 +394,7 @@ function AdminDashboard({ user, onLogout }) {
               <div className="mt-3 grid gap-2">
                 <Link to="/requests" className="rounded-md border border-slate-200 px-3 py-2 text-[10px] font-semibold text-slate-700 no-underline hover:bg-slate-50">Review requests</Link>
                 <Link to="/admin/users" className="rounded-md border border-slate-200 px-3 py-2 text-[10px] font-semibold text-slate-700 no-underline hover:bg-slate-50">Manage users</Link>
+                <Link to="/admin/feedback" className="rounded-md border border-slate-200 px-3 py-2 text-[10px] font-semibold text-slate-700 no-underline hover:bg-slate-50">Review feedback</Link>
                 <button type="button" onClick={handleGenerateId} disabled={generatingId} className="rounded-md border border-slate-200 px-3 py-2 text-left text-[10px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">Generate registration ID</button>
                 <a href="#recent-requests" className="rounded-md border border-slate-200 px-3 py-2 text-[10px] font-semibold text-slate-700 no-underline hover:bg-slate-50">View recent requests</a>
               </div>

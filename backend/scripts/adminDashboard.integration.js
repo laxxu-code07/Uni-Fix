@@ -62,8 +62,9 @@ try {
 
   const unauthAnalytics = await api("/api/requests/admin/dashboard");
   const unauthHistory = await api("/api/requests/history");
+  const unauthFeedback = await api("/api/requests/feedback");
   const unauthGenerate = await api("/api/users/ids", { method: "POST" });
-  check("Unauthenticated analytics, history, and ID generation return 401", unauthAnalytics.response.status === 401 && unauthHistory.response.status === 401 && unauthGenerate.response.status === 401);
+  check("Unauthenticated analytics, history, feedback, and ID generation return 401", unauthAnalytics.response.status === 401 && unauthHistory.response.status === 401 && unauthFeedback.response.status === 401 && unauthGenerate.response.status === 401);
 
   const adminCookie = await login(emails[0]);
   const studentCookie = await login(emails[1]);
@@ -119,6 +120,18 @@ try {
   const adminHistory = await api("/api/requests/history", { cookie: adminCookie });
   check("Request status history preserves creation and timestamped admin changes", historyStatusUpdate.response.status === 200 && studentHistory.response.status === 200 && studentHistory.payload.history.some((item) => item.request_id === createdViaApi.payload.request.id && item.event_type === "created") && studentHistory.payload.history.some((item) => item.request_id === createdViaApi.payload.request.id && item.from_status === "pending" && item.to_status === "in_progress" && item.event_type === "changed" && item.changed_by_name === "Dashboard Test Admin" && item.changed_at));
   check("Student and Staff history stays owner-scoped; admins see all owners", staffHistory.response.status === 200 && staffHistory.payload.history.every((item) => item.request_id === createdRequestIds[1]) && adminHistory.response.status === 200 && createdRequestIds.every((id) => adminHistory.payload.history.some((item) => item.request_id === id)));
+
+  const unresolvedFeedback = await api(`/api/requests/${createdRequestIds[0]}/feedback`, { method: "POST", cookie: studentCookie, body: { rating: 5, comment: "Too early" } });
+  const otherUsersFeedback = await api(`/api/requests/${createdRequestIds[2]}/feedback`, { method: "POST", cookie: studentCookie, body: { rating: 5 } });
+  const adminFeedbackAttempt = await api(`/api/requests/${createdRequestIds[2]}/feedback`, { method: "POST", cookie: adminCookie, body: { rating: 5 } });
+  const reviewUnauthorized = await api("/api/requests/feedback", { cookie: studentCookie });
+  check("Feedback is limited to resolved owned requests from normal users", unresolvedFeedback.response.status === 409 && otherUsersFeedback.response.status === 404 && adminFeedbackAttempt.response.status === 403 && reviewUnauthorized.response.status === 403);
+  const resolveForFeedback = await api(`/api/requests/${createdViaApi.payload.request.id}`, { method: "PATCH", cookie: adminCookie, body: { status: "resolved" } });
+  const feedbackSubmitted = await api(`/api/requests/${createdViaApi.payload.request.id}/feedback`, { method: "POST", cookie: studentCookie, body: { rating: 5, comment: "The issue was fixed promptly." } });
+  const duplicateFeedback = await api(`/api/requests/${createdViaApi.payload.request.id}/feedback`, { method: "POST", cookie: studentCookie, body: { rating: 4, comment: "Second response" } });
+  const feedbackRequestList = await api("/api/requests", { cookie: studentCookie });
+  const reviewedFeedback = await api("/api/requests/feedback", { cookie: adminCookie });
+  check("Resolved request feedback is stored once and visible to its owner and admins", resolveForFeedback.response.status === 200 && feedbackSubmitted.response.status === 201 && feedbackSubmitted.payload.feedback.rating === 5 && duplicateFeedback.response.status === 409 && feedbackRequestList.payload.find((item) => item.id === createdViaApi.payload.request.id)?.feedback?.rating === 5 && reviewedFeedback.response.status === 200 && reviewedFeedback.payload.feedback.some((item) => item.request_id === createdViaApi.payload.request.id && item.submitted_by === "Dashboard Test Student"));
 
   const generated = await api("/api/users/ids", { method: "POST", cookie: adminCookie });
   check("Admin can issue an eight-digit registration ID", generated.response.status === 201 && /^\d{8}$/.test(generated.payload.unique_id));

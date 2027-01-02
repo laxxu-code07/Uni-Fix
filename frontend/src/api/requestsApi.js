@@ -30,6 +30,14 @@ export function getRequestHistory() {
   return request("/history");
 }
 
+export function submitRequestFeedback(id, values) {
+  return request(`/${id}/feedback`, { method: "POST", body: values });
+}
+
+export function getRequestFeedback() {
+  return request("/feedback");
+}
+
 export function createRequest(details) {
   return request("", { method: "POST", body: details });
 }

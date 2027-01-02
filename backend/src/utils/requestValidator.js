@@ -47,3 +47,13 @@ export function cleanRequestDetails(body) {
     location: body.location.trim(),
   };
 }
+
+export function validateRequestFeedback(body) {
+  if (!Number.isInteger(body?.rating) || body.rating < 1 || body.rating > 5) {
+    return "Rating must be a whole number from 1 to 5";
+  }
+  if (body.comment !== undefined && (typeof body.comment !== "string" || body.comment.trim().length > 1000)) {
+    return "Feedback comment must be no more than 1000 characters";
+  }
+  return null;
+}
