@@ -315,7 +315,7 @@ export default function Requests() {
                     <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
                       <span><strong>Category:</strong> {request.category}</span>
                       <span><strong>Location:</strong> {request.location}</span>
-                      {isAdmin && <span><strong>Submitted by:</strong> user #{request.created_by}</span>}
+                      {isAdmin && <span><strong>Submitted by:</strong> {request.submitter_name ?? `user #${request.created_by}`}{request.submitter_email ? ` · ${request.submitter_email}` : ""}</span>}
                     </div>
 
                     {!isAdmin && request.status === "resolved" && (

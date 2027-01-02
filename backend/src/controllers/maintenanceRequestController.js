@@ -79,7 +79,9 @@ export async function submitRequestFeedback(req, res) {
 }
 
 export async function getRequest(req, res) {
-  const request = await Requests.findRequestById(parseId(req.params.id));
+  const request = await Requests.findRequestById(parseId(req.params.id), {
+    includeSubmitter: req.user.role === "admin",
+  });
   if (!request || (req.user.role !== "admin" && request.created_by !== req.user.id)) {
     throw new AppError("Request not found", 404);
   }

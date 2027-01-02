@@ -100,7 +100,10 @@ try {
   const staffRequests = await api("/api/requests", { cookie: staffCookie });
   const adminRequests = await api("/api/requests", { cookie: adminCookie });
   check("Student/Staff request lists are owner-scoped", studentRequests.response.status === 200 && studentRequests.payload.some((r) => r.id === createdRequestIds[0]) && !studentRequests.payload.some((r) => createdRequestIds.slice(1).includes(r.id)) && staffRequests.response.status === 200 && staffRequests.payload.some((r) => r.id === createdRequestIds[1]) && !staffRequests.payload.some((r) => [createdRequestIds[0], createdRequestIds[2]].includes(r.id)));
-  check("Admin can list requests from all test users", adminRequests.response.status === 200 && createdRequestIds.every((id) => adminRequests.payload.some((r) => r.id === id)));
+  const adminRequestDetails = await api(`/api/requests/${createdRequestIds[0]}`, { cookie: adminCookie });
+  const studentRequestDetails = await api(`/api/requests/${createdRequestIds[0]}`, { cookie: studentCookie });
+  check("Admin can list requests from all test users and see reporter identity", adminRequests.response.status === 200 && createdRequestIds.every((id) => adminRequests.payload.some((r) => r.id === id && typeof r.submitter_name === "string" && typeof r.submitter_email === "string")) && adminRequestDetails.payload.submitter_name === "Dashboard Test Student" && adminRequestDetails.payload.submitter_email === studentUser.email);
+  check("Student request details do not expose reporter contact fields", studentRequestDetails.response.status === 200 && !Object.hasOwn(studentRequestDetails.payload, "submitter_email"));
   const categoryDirectory = await api("/api/requests/admin/directory?by=category", { cookie: adminCookie });
   const locationDirectory = await api("/api/requests/admin/directory?by=location", { cookie: adminCookie });
   const invalidDirectory = await api("/api/requests/admin/directory?by=title", { cookie: adminCookie });

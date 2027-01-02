@@ -2,10 +2,17 @@ import pool from "../config/db.js";
 
 const REQUEST_COLUMNS =
   "id, title, description, category, location, priority, status, created_by, created_at, updated_at";
+const ADMIN_REQUEST_COLUMNS =
+  "maintenance_requests.id, maintenance_requests.title, maintenance_requests.description, maintenance_requests.category, maintenance_requests.location, maintenance_requests.priority, maintenance_requests.status, maintenance_requests.created_by, maintenance_requests.created_at, maintenance_requests.updated_at";
 
 export async function findAllRequests({ userId, role }) {
   const result = role === "admin"
-    ? await pool.query(`SELECT ${REQUEST_COLUMNS} FROM maintenance_requests ORDER BY created_at DESC`)
+    ? await pool.query(
+        `SELECT ${ADMIN_REQUEST_COLUMNS}, users.name AS submitter_name, users.email AS submitter_email
+         FROM maintenance_requests
+         JOIN users ON users.id = maintenance_requests.created_by
+         ORDER BY maintenance_requests.created_at DESC, maintenance_requests.id DESC`,
+      )
     : await pool.query(
         `SELECT ${REQUEST_COLUMNS} FROM maintenance_requests
          WHERE created_by = $1 ORDER BY created_at DESC`,
@@ -26,7 +33,17 @@ export async function findAllRequests({ userId, role }) {
   }));
 }
 
-export async function findRequestById(id) {
+export async function findRequestById(id, { includeSubmitter = false } = {}) {
+  if (includeSubmitter) {
+    const result = await pool.query(
+      `SELECT ${ADMIN_REQUEST_COLUMNS}, users.name AS submitter_name, users.email AS submitter_email
+       FROM maintenance_requests
+       JOIN users ON users.id = maintenance_requests.created_by
+       WHERE maintenance_requests.id = $1`,
+      [id],
+    );
+    return result.rows[0] ?? null;
+  }
   const result = await pool.query(
     `SELECT ${REQUEST_COLUMNS} FROM maintenance_requests WHERE id = $1`,
     [id],
