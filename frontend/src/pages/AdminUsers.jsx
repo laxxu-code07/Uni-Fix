@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { deleteUser, getUsers, updateUser } from "../api/usersApi.js";
 
@@ -7,6 +7,8 @@ export default function AdminUsers() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
+  const [editingUserId, setEditingUserId] = useState(null);
+  const [userDraft, setUserDraft] = useState({ name: "", phone: "", department: "" });
 
   async function refresh() {
     setLoading(true);
@@ -48,6 +50,47 @@ export default function AdminUsers() {
     }
   }
 
+  function startEditing(user) {
+    setEditingUserId(user.id);
+    setUserDraft({ name: user.name, phone: user.phone ?? "", department: user.department ?? "" });
+    setError("");
+    setNotice("");
+  }
+
+  async function saveUser(event, user) {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+    try {
+      const result = await updateUser(user.id, userDraft);
+      setUsers((current) => current.map((item) => item.id === user.id ? result.user : item));
+      setEditingUserId(null);
+      setNotice(`${user.name}'s account details were updated.`);
+    } catch (updateError) {
+      setError(updateError.message);
+    }
+  }
+
+  function userDetailsForm(user) {
+    return (
+      <form onSubmit={(event) => saveUser(event, user)} className="grid gap-3 rounded-lg bg-slate-50 p-3 sm:grid-cols-3" aria-label={`Edit details for ${user.name}`}>
+        <label className="grid gap-1 text-xs font-semibold">Name
+          <input value={userDraft.name} onChange={(event) => setUserDraft((draft) => ({ ...draft, name: event.target.value }))} minLength={2} maxLength={100} required className="rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm font-normal" />
+        </label>
+        <label className="grid gap-1 text-xs font-semibold">Phone
+          <input value={userDraft.phone} onChange={(event) => setUserDraft((draft) => ({ ...draft, phone: event.target.value }))} maxLength={30} className="rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm font-normal" />
+        </label>
+        <label className="grid gap-1 text-xs font-semibold">Department
+          <input value={userDraft.department} onChange={(event) => setUserDraft((draft) => ({ ...draft, department: event.target.value }))} maxLength={100} className="rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm font-normal" />
+        </label>
+        <div className="flex gap-2 sm:col-span-3">
+          <button type="submit" className="rounded-md bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800">Save details</button>
+          <button type="button" onClick={() => setEditingUserId(null)} className="rounded-md border border-slate-300 px-3 py-2 text-xs">Cancel</button>
+        </div>
+      </form>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-800 sm:px-8 lg:px-12">
       <section className="mx-auto max-w-7xl">
@@ -78,8 +121,9 @@ export default function AdminUsers() {
                   <label className="grid gap-1 text-xs font-semibold text-slate-600">Role
                     <select value={user.role} onChange={(event) => changeRole(user, event.target.value)} className="rounded-md border border-slate-300 px-2 py-2 text-sm capitalize"><option value="student">Student</option><option value="staff">Staff</option><option value="admin">Admin</option></select>
                   </label>
-                  <button onClick={() => remove(user)} className="rounded-md border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50">Delete</button>
+                  <div className="flex gap-2"><button type="button" onClick={() => editingUserId === user.id ? setEditingUserId(null) : startEditing(user)} className="rounded-md border border-slate-300 px-3 py-2 text-sm">{editingUserId === user.id ? "Close editor" : "Edit details"}</button><button onClick={() => remove(user)} className="rounded-md border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50">Delete</button></div>
                 </div>
+                {editingUserId === user.id && <div className="mt-4">{userDetailsForm(user)}</div>}
               </article>
             ))}
             {!users.length && <p className="rounded-xl border border-slate-200 bg-white p-6 text-slate-500">No accounts found.</p>}
@@ -91,13 +135,16 @@ export default function AdminUsers() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {users.map((user) => (
-                  <tr key={user.id}>
-                    <td className="px-4 py-3"><span className="flex items-center gap-3">{user.profile_picture_url ? <img src={user.profile_picture_url} alt="" className="h-9 w-9 rounded-full object-cover" /> : <span className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-xs text-slate-500">—</span>}<span><strong className="block">{user.name}</strong><span className="text-xs text-slate-500">ID {user.unique_id ?? user.id}</span></span></span></td>
-                    <td className="px-4 py-3">{user.email}</td>
-                    <td className="px-4 py-3"><select value={user.role} onChange={(event) => changeRole(user, event.target.value)} className="rounded-md border border-slate-300 px-2 py-1.5 capitalize"><option value="student">Student</option><option value="staff">Staff</option><option value="admin">Admin</option></select></td>
-                    <td className="px-4 py-3">{user.department || "—"}</td>
-                    <td className="px-4 py-3"><button onClick={() => remove(user)} className="rounded-md border border-red-200 px-3 py-1.5 text-red-700 hover:bg-red-50">Delete</button></td>
-                  </tr>
+                  <Fragment key={user.id}>
+                    <tr>
+                      <td className="px-4 py-3"><span className="flex items-center gap-3">{user.profile_picture_url ? <img src={user.profile_picture_url} alt="" className="h-9 w-9 rounded-full object-cover" /> : <span className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-xs text-slate-500">—</span>}<span><strong className="block">{user.name}</strong><span className="text-xs text-slate-500">ID {user.unique_id ?? user.id}</span></span></span></td>
+                      <td className="px-4 py-3">{user.email}</td>
+                      <td className="px-4 py-3"><select value={user.role} onChange={(event) => changeRole(user, event.target.value)} className="rounded-md border border-slate-300 px-2 py-1.5 capitalize"><option value="student">Student</option><option value="staff">Staff</option><option value="admin">Admin</option></select></td>
+                      <td className="px-4 py-3">{user.department || "—"}</td>
+                      <td className="px-4 py-3"><div className="flex gap-2"><button type="button" onClick={() => editingUserId === user.id ? setEditingUserId(null) : startEditing(user)} className="rounded-md border border-slate-300 px-3 py-1.5">{editingUserId === user.id ? "Close" : "Edit"}</button><button onClick={() => remove(user)} className="rounded-md border border-red-200 px-3 py-1.5 text-red-700 hover:bg-red-50">Delete</button></div></td>
+                    </tr>
+                    {editingUserId === user.id && <tr><td colSpan={5} className="px-4 py-3">{userDetailsForm(user)}</td></tr>}
+                  </Fragment>
                 ))}
               </tbody>
             </table>

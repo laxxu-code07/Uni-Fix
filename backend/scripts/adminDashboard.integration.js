@@ -176,6 +176,9 @@ try {
 
   const adminUsers = await api("/api/users", { cookie: adminCookie });
   check("Admin retains existing user-management access", adminUsers.response.status === 200 && Array.isArray(adminUsers.payload.users));
+  const userInfoUpdate = await api(`/api/users/${studentUser.id}`, { method: "PATCH", cookie: adminCookie, body: { name: "Dashboard Test Student Updated", phone: "555-0101", department: "Student Services" } });
+  const staffUserUpdate = await api(`/api/users/${studentUser.id}`, { method: "PATCH", cookie: staffCookie, body: { name: "Unauthorized Change" } });
+  check("Admin can update user details while Staff cannot update another account", userInfoUpdate.response.status === 200 && userInfoUpdate.payload.user.name === "Dashboard Test Student Updated" && userInfoUpdate.payload.user.phone === "555-0101" && userInfoUpdate.payload.user.department === "Student Services" && staffUserUpdate.response.status === 403);
   console.log(`PASS ${checks.length} integration assertions:\n- ${checks.join("\n- ")}`);
 } finally {
   if (createdUserIds.length) {
