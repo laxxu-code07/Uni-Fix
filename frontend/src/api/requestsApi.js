@@ -26,6 +26,10 @@ export function getAdminDashboard() {
   return request("/admin/dashboard");
 }
 
+export function getAdminRequestDirectory(dimension) {
+  return request(`/admin/directory?by=${encodeURIComponent(dimension)}`);
+}
+
 export function getRequestHistory() {
   return request("/history");
 }

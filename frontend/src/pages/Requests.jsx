@@ -49,10 +49,18 @@ export default function Requests() {
   const [form, setForm] = useState(blankForm);
   const [statusDrafts, setStatusDrafts] = useState({});
   const [feedbackSavingId, setFeedbackSavingId] = useState(null);
+  const [categoryFilter, setCategoryFilter] = useState(searchParams.get("category") ?? "");
+  const [locationFilter, setLocationFilter] = useState(searchParams.get("location") ?? "");
 
   const isStudent = user?.role === "student";
   const isStaff = user?.role === "staff";
   const isAdmin = user?.role === "admin";
+  const categories = [...new Set(requests.map((request) => request.category))].sort((a, b) => a.localeCompare(b));
+  const locations = [...new Set(requests.map((request) => request.location))].sort((a, b) => a.localeCompare(b));
+  const visibleRequests = requests.filter((request) =>
+    (!categoryFilter || request.category === categoryFilter)
+    && (!locationFilter || request.location === locationFilter),
+  );
 
   async function refreshRequests() {
     setLoading(true);
@@ -223,6 +231,21 @@ export default function Requests() {
         {error && <p role="alert" className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {notice && <p role="status" className="mt-5 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">{notice}</p>}
 
+        {requests.length > 0 && <div className="mt-6 grid gap-3 sm:grid-cols-2" aria-label="Filter requests">
+          <label className="grid gap-1.5 text-sm font-medium">Filter by category
+            <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal">
+              <option value="">All categories</option>
+              {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+            </select>
+          </label>
+          <label className="grid gap-1.5 text-sm font-medium">Filter by location
+            <select value={locationFilter} onChange={(event) => setLocationFilter(event.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal">
+              <option value="">All locations</option>
+              {locations.map((location) => <option key={location} value={location}>{location}</option>)}
+            </select>
+          </label>
+        </div>}
+
         {formOpen && (
           <form onSubmit={saveRequest} className="mt-7 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 sm:p-7">
             <h2 className="sm:col-span-2 text-xl font-semibold">{editing ? "Update request" : "Report a maintenance issue"}</h2>
@@ -268,13 +291,13 @@ export default function Requests() {
         )}
 
         <section className="mt-8" aria-label="Request list">
-          {loading ? <p className="text-slate-600">Loading requests…</p> : requests.length === 0 ? (
+          {loading ? <p className="text-slate-600">Loading requests…</p> : visibleRequests.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600">
-              No requests yet.
+              {requests.length === 0 ? "No requests yet." : "No requests match the selected category and location."}
             </div>
           ) : (
             <div className="grid gap-4">
-              {requests.map((request) => {
+              {visibleRequests.map((request) => {
                 const canUserManage = (isStudent || isStaff) && request.status === "pending";
                 return (
                   <article id={`request-${request.id}`} key={request.id} className="scroll-mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">

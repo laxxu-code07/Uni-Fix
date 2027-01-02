@@ -61,10 +61,11 @@ try {
   const [adminUser, studentUser, staffUser] = inserted.rows;
 
   const unauthAnalytics = await api("/api/requests/admin/dashboard");
+  const unauthDirectory = await api("/api/requests/admin/directory?by=category");
   const unauthHistory = await api("/api/requests/history");
   const unauthFeedback = await api("/api/requests/feedback");
   const unauthGenerate = await api("/api/users/ids", { method: "POST" });
-  check("Unauthenticated analytics, history, feedback, and ID generation return 401", unauthAnalytics.response.status === 401 && unauthHistory.response.status === 401 && unauthFeedback.response.status === 401 && unauthGenerate.response.status === 401);
+  check("Unauthenticated analytics, directories, history, feedback, and ID generation return 401", unauthAnalytics.response.status === 401 && unauthDirectory.response.status === 401 && unauthHistory.response.status === 401 && unauthFeedback.response.status === 401 && unauthGenerate.response.status === 401);
 
   const adminCookie = await login(emails[0]);
   const studentCookie = await login(emails[1]);
@@ -74,9 +75,10 @@ try {
   const studentAdminCreation = await api("/api/auth/register", { method: "POST", cookie: studentCookie, body: { name: "Student Created Admin", email: `student-admin-${suffix}@example.test`, password, role: "admin" } });
   check("Public and non-admin admin creation is blocked after bootstrap", bootstrapAttempt.response.status === 403 && studentAdminCreation.response.status === 403);
   const studentAnalytics = await api("/api/requests/admin/dashboard", { cookie: studentCookie });
+  const studentDirectory = await api("/api/requests/admin/directory?by=location", { cookie: studentCookie });
   const staffGenerate = await api("/api/users/ids", { method: "POST", cookie: staffCookie });
   const studentUsers = await api("/api/users", { cookie: studentCookie });
-  check("Student/Staff cannot use admin analytics, user list, or ID generation", studentAnalytics.response.status === 403 && staffGenerate.response.status === 403 && studentUsers.response.status === 403);
+  check("Student/Staff cannot use admin analytics, directories, user list, or ID generation", studentAnalytics.response.status === 403 && studentDirectory.response.status === 403 && staffGenerate.response.status === 403 && studentUsers.response.status === 403);
 
   const insertedRequests = await pool.query(
     `INSERT INTO maintenance_requests (title,description,category,location,status,created_by)
@@ -99,6 +101,12 @@ try {
   const adminRequests = await api("/api/requests", { cookie: adminCookie });
   check("Student/Staff request lists are owner-scoped", studentRequests.response.status === 200 && studentRequests.payload.some((r) => r.id === createdRequestIds[0]) && !studentRequests.payload.some((r) => createdRequestIds.slice(1).includes(r.id)) && staffRequests.response.status === 200 && staffRequests.payload.some((r) => r.id === createdRequestIds[1]) && !staffRequests.payload.some((r) => [createdRequestIds[0], createdRequestIds[2]].includes(r.id)));
   check("Admin can list requests from all test users", adminRequests.response.status === 200 && createdRequestIds.every((id) => adminRequests.payload.some((r) => r.id === id)));
+  const categoryDirectory = await api("/api/requests/admin/directory?by=category", { cookie: adminCookie });
+  const locationDirectory = await api("/api/requests/admin/directory?by=location", { cookie: adminCookie });
+  const invalidDirectory = await api("/api/requests/admin/directory?by=title", { cookie: adminCookie });
+  const expectedCategories = await pool.query("SELECT category AS name, COUNT(*)::int AS request_count FROM maintenance_requests GROUP BY category");
+  const expectedLocations = await pool.query("SELECT location AS name, COUNT(*)::int AS request_count FROM maintenance_requests GROUP BY location");
+  check("Admin category/location directories match database values and counts", categoryDirectory.response.status === 200 && locationDirectory.response.status === 200 && invalidDirectory.response.status === 400 && expectedCategories.rows.every((row) => categoryDirectory.payload.items.some((item) => item.name === row.name && item.request_count === row.request_count)) && expectedLocations.rows.every((row) => locationDirectory.payload.items.some((item) => item.name === row.name && item.request_count === row.request_count)));
 
   const createdViaApi = await api("/api/requests", { method: "POST", cookie: studentCookie, body: { title: "History API test request", description: "Created to verify request status history", category: "Electrical", location: "Test Campus / History" } });
   check("Request creation writes its initial status event", createdViaApi.response.status === 201);

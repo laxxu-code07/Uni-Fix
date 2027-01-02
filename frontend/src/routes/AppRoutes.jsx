@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import AdminRegister from "../pages/AdminRegister.jsx";
 import AdminFeedback from "../pages/AdminFeedback.jsx";
+import AdminDirectory from "../pages/AdminDirectory.jsx";
 import AdminUsers from "../pages/AdminUsers.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
 import Landing from "../pages/Landing.jsx";
@@ -25,6 +26,8 @@ export default function AppRoutes() {
       <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/admin/users" element={<ProtectedRoute roles={["admin"]}><AdminUsers /></ProtectedRoute>} />
       <Route path="/admin/feedback" element={<ProtectedRoute roles={["admin"]}><AdminFeedback /></ProtectedRoute>} />
+      <Route path="/admin/categories" element={<ProtectedRoute roles={["admin"]}><AdminDirectory dimension="category" /></ProtectedRoute>} />
+      <Route path="/admin/locations" element={<ProtectedRoute roles={["admin"]}><AdminDirectory dimension="location" /></ProtectedRoute>} />
       <Route path="/requests" element={<ProtectedRoute><Requests /></ProtectedRoute>} />
       <Route path="/history" element={<ProtectedRoute><RequestHistory /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />

@@ -315,6 +315,8 @@ function AdminDashboard({ user, onLogout }) {
           <Link to="/admin/users" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">Users</Link>
           <Link to="/admin/feedback" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">Feedback</Link>
           <Link to="/requests" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">All Requests</Link>
+          <Link to="/admin/categories" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">Categories</Link>
+          <Link to="/admin/locations" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">Locations</Link>
           <Link to="/history" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">History</Link>
           <a href="#analytics" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">Analytics</a>
           <Link to="/profile" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">Profile</Link>

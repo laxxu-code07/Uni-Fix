@@ -3,6 +3,7 @@ import {
   createRequest,
   deleteRequest,
   getAdminDashboard,
+  getAdminRequestDirectory,
   getRequest,
   listRequests,
   listRequestStatusHistory,
@@ -17,6 +18,7 @@ const router = Router();
 
 router.use(requireAuth);
 router.get("/admin/dashboard", requireRole("admin"), getAdminDashboard);
+router.get("/admin/directory", requireRole("admin"), getAdminRequestDirectory);
 router.get("/feedback", requireRole("admin"), listRequestFeedback);
 router.get("/history", listRequestStatusHistory);
 router.get("/", listRequests);

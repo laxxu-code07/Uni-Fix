@@ -64,3 +64,26 @@ export async function getAdminDashboardData() {
     recentRequests: recentResult.rows,
   };
 }
+
+export async function getAdminRequestBreakdown(dimension) {
+  const columns = {
+    category: "category",
+    location: "location",
+  };
+  const column = columns[dimension];
+  if (!column) throw new Error("Unsupported request breakdown dimension");
+
+  const result = await pool.query(
+    `SELECT ${column} AS name,
+            COUNT(*)::int AS request_count,
+            COUNT(*) FILTER (WHERE status = 'pending')::int AS pending_review,
+            COUNT(*) FILTER (WHERE status = 'in_progress')::int AS in_progress,
+            COUNT(*) FILTER (WHERE status = 'resolved')::int AS resolved,
+            COUNT(*) FILTER (WHERE priority = 'high')::int AS high_priority,
+            COUNT(*) FILTER (WHERE priority = 'critical')::int AS critical
+     FROM maintenance_requests
+     GROUP BY ${column}
+     ORDER BY request_count DESC, ${column} ASC`,
+  );
+  return result.rows;
+}

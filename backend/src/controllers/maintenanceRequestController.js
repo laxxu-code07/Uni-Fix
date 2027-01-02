@@ -1,6 +1,6 @@
 import { AppError } from "../utils/AppError.js";
 import * as Requests from "../models/maintenanceRequestModel.js";
-import { getAdminDashboardData } from "../models/adminDashboardModel.js";
+import { getAdminDashboardData, getAdminRequestBreakdown } from "../models/adminDashboardModel.js";
 import {
   cleanRequestDetails,
   validateRequestFeedback,
@@ -33,6 +33,14 @@ export async function listRequests(req, res) {
 
 export async function getAdminDashboard(_req, res) {
   res.json(await getAdminDashboardData());
+}
+
+export async function getAdminRequestDirectory(req, res) {
+  const dimension = req.query.by;
+  if (!["category", "location"].includes(dimension)) {
+    throw new AppError("Breakdown must be category or location", 400);
+  }
+  res.json({ dimension, items: await getAdminRequestBreakdown(dimension) });
 }
 
 export async function listRequestStatusHistory(req, res) {
