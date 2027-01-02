@@ -1,5 +1,8 @@
 import pool from "../config/db.js";
 import { randomInt } from "node:crypto";
+import { assertAnotherAdminRemains } from "../utils/adminInvariant.js";
+
+const ADMIN_MUTATION_LOCK_KEY = 731942;
 
 const PUBLIC_COLUMNS = "id, name, email, role, unique_id, phone, department, profile_picture_url, created_at";
 
@@ -56,7 +59,7 @@ export async function createRegisteredUser({
     let assignedUniqueId = uniqueId;
 
     if (role === "admin") {
-      await client.query("SELECT pg_advisory_xact_lock($1)", [731942]);
+      await client.query("SELECT pg_advisory_xact_lock($1)", [ADMIN_MUTATION_LOCK_KEY]);
       const existingAdmin = await client.query("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
       if (existingAdmin.rowCount > 0) {
         if (!actorId) {
@@ -119,7 +122,7 @@ export async function issueGeneratedUserId(adminId) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    await client.query("SELECT pg_advisory_xact_lock($1)", [731942]);
+    await client.query("SELECT pg_advisory_xact_lock($1)", [ADMIN_MUTATION_LOCK_KEY]);
     const admin = await client.query("SELECT id FROM users WHERE id = $1 AND role = 'admin' FOR UPDATE", [adminId]);
     if (!admin.rowCount) throw modelError("ADMIN_AUTH_REQUIRED", "Only admins can generate registration IDs");
 
@@ -167,22 +170,70 @@ export async function listUsers() {
 }
 
 export async function updateUserById(userId, { name, role, phone, department, profilePictureUrl }) {
-  const result = await pool.query(
-    `UPDATE users
-     SET name = COALESCE($2, name),
-         role = COALESCE($3, role),
-         phone = COALESCE($4, phone),
-         department = COALESCE($5, department),
-         profile_picture_url = COALESCE($6, profile_picture_url)
-     WHERE id = $1
-     RETURNING ${PUBLIC_COLUMNS}`,
-    [userId, name, role, phone, department, profilePictureUrl],
-  );
-  return result.rows[0] ?? null;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    if (role !== null) {
+      await client.query("SELECT pg_advisory_xact_lock($1)", [ADMIN_MUTATION_LOCK_KEY]);
+    }
+    const current = await client.query(
+      "SELECT id, role FROM users WHERE id = $1 FOR UPDATE",
+      [userId],
+    );
+    if (!current.rowCount) {
+      await client.query("COMMIT");
+      return null;
+    }
+    if (current.rows[0].role === "admin" && role && role !== "admin") {
+      const result = await client.query("SELECT COUNT(*)::int AS count FROM users WHERE role = 'admin'");
+      assertAnotherAdminRemains(result.rows[0].count);
+    }
+    const result = await client.query(
+      `UPDATE users
+       SET name = COALESCE($2, name),
+           role = COALESCE($3, role),
+           phone = COALESCE($4, phone),
+           department = COALESCE($5, department),
+           profile_picture_url = COALESCE($6, profile_picture_url)
+       WHERE id = $1
+       RETURNING ${PUBLIC_COLUMNS}`,
+      [userId, name, role, phone, department, profilePictureUrl],
+    );
+    await client.query("COMMIT");
+    return result.rows[0] ?? null;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function deleteUserById(userId) {
-  const result = await pool.query("DELETE FROM users WHERE id = $1 RETURNING id", [userId]);
-  return result.rows[0] ?? null;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock($1)", [ADMIN_MUTATION_LOCK_KEY]);
+    const current = await client.query(
+      "SELECT id, role FROM users WHERE id = $1 FOR UPDATE",
+      [userId],
+    );
+    if (!current.rowCount) {
+      await client.query("COMMIT");
+      return null;
+    }
+    if (current.rows[0].role === "admin") {
+      const result = await client.query("SELECT COUNT(*)::int AS count FROM users WHERE role = 'admin'");
+      assertAnotherAdminRemains(result.rows[0].count);
+    }
+    const result = await client.query("DELETE FROM users WHERE id = $1 RETURNING id", [userId]);
+    await client.query("COMMIT");
+    return result.rows[0] ?? null;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 

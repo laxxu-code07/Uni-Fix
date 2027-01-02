@@ -46,13 +46,19 @@ export async function updateUser(req, res) {
   if (phone !== undefined && typeof phone !== "string") throw new AppError("Phone number is not valid", 400);
   if (department !== undefined && typeof department !== "string") throw new AppError("Department is not valid", 400);
 
-  const user = await updateUserById(id, {
-    name: typeof name === "string" ? name.trim() : null,
-    role: role ?? null,
-    phone: typeof phone === "string" ? phone.trim() : null,
-    department: typeof department === "string" ? department.trim() : null,
-    profilePictureUrl: req.file ? `/uploads/profile-pictures/${req.file.filename}` : null,
-  });
+  let user;
+  try {
+    user = await updateUserById(id, {
+      name: typeof name === "string" ? name.trim() : null,
+      role: role ?? null,
+      phone: typeof phone === "string" ? phone.trim() : null,
+      department: typeof department === "string" ? department.trim() : null,
+      profilePictureUrl: req.file ? `/uploads/profile-pictures/${req.file.filename}` : null,
+    });
+  } catch (error) {
+    if (error.code === "LAST_ADMIN_REQUIRED") throw new AppError(error.message, 409);
+    throw error;
+  }
   if (!user) throw new AppError("User not found", 404);
   res.json({ message: "User updated", user });
 }
@@ -61,7 +67,13 @@ export async function deleteUser(req, res) {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id < 1) throw new AppError("User ID is not valid", 400);
   if (id === req.user.id) throw new AppError("You cannot delete your own admin account", 400);
-  const deleted = await deleteUserById(id);
+  let deleted;
+  try {
+    deleted = await deleteUserById(id);
+  } catch (error) {
+    if (error.code === "LAST_ADMIN_REQUIRED") throw new AppError(error.message, 409);
+    throw error;
+  }
   if (!deleted) throw new AppError("User not found", 404);
   res.json({ message: "User deleted" });
 }

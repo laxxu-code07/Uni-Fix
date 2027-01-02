@@ -122,6 +122,9 @@ try {
   if (secondAdmin.payload.user?.id) {
     createdUserIds.push(secondAdmin.payload.user.id);
     const secondAdminCookie = await login(emails[3]);
+    const demoted = await api(`/api/users/${secondAdmin.payload.user.id}`, { method: "PATCH", cookie: adminCookie, body: { role: "student" } });
+    const promoted = await api(`/api/users/${secondAdmin.payload.user.id}`, { method: "PATCH", cookie: adminCookie, body: { role: "admin" } });
+    check("Admin role mutations remain available when another admin exists", demoted.response.status === 200 && demoted.payload.user.role === "student" && promoted.response.status === 200 && promoted.payload.user.role === "admin");
     const secondAdminId = await api("/api/users/ids", { method: "POST", cookie: secondAdminCookie });
     const deleteSecondAdmin = await api(`/api/users/${secondAdmin.payload.user.id}`, { method: "DELETE", cookie: adminCookie });
     const deletedAdminId = await pool.query("SELECT COUNT(*)::int AS count FROM generated_user_ids WHERE unique_id = $1", [secondAdminId.payload.unique_id]);

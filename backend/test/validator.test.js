@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { validateRegister } from "../src/utils/validator.js";
 import { validateRequestPriority } from "../src/utils/requestValidator.js";
+import { assertAnotherAdminRemains } from "../src/utils/adminInvariant.js";
 
 const validRegistration = {
   name: "Alex Example",
@@ -39,4 +40,9 @@ test("request priority accepts only normal, high, and critical", () => {
     assert.equal(validateRequestPriority(priority), null);
   }
   assert.match(validateRequestPriority("urgent"), /normal, high, or critical/);
+});
+
+test("admin invariants prevent demotion or deletion of the last admin", () => {
+  assert.equal(assertAnotherAdminRemains(2), undefined);
+  assert.throws(() => assertAnotherAdminRemains(1), { code: "LAST_ADMIN_REQUIRED" });
 });
