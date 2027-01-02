@@ -1,20 +1,27 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { getCurrentUser, logoutAccount } from "../api/authApi.js";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUserState] = useState(null);
   const [loading, setLoading] = useState(true);
+  const authRevision = useRef(0);
+
+  const setUser = useCallback((nextUser) => {
+    authRevision.current += 1;
+    setUserState(nextUser);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
+    const revisionAtRequest = authRevision.current;
     getCurrentUser()
       .then(({ user: currentUser }) => {
-        if (mounted) setUser(currentUser);
+        if (mounted && authRevision.current === revisionAtRequest) setUser(currentUser);
       })
       .catch(() => {
-        if (mounted) setUser(null);
+        if (mounted && authRevision.current === revisionAtRequest) setUser(null);
       })
       .finally(() => {
         if (mounted) setLoading(false);

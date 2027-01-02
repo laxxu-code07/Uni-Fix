@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { getAdminDashboard, getRequests } from "../api/requestsApi.js";
 import { generateRegistrationId } from "../api/usersApi.js";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -435,5 +435,8 @@ export default function Dashboard() {
   }
 
   if (user.role === "admin") return <AdminDashboard user={user} onLogout={handleLogout} />;
-  return <StudentDashboard user={user} onLogout={handleLogout} />;
+  if (user.role === "student" || user.role === "staff") {
+    return <StudentDashboard user={user} onLogout={handleLogout} />;
+  }
+  return <Navigate to="/login" replace />;
 }

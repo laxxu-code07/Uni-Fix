@@ -45,19 +45,18 @@ export default function Login() {
     if (Object.keys(errors).length > 0) return;
 
     setSubmitting(true);
-    setUser(null);
 
     try {
       const result = await loginAccount({ email, password });
       if (!result.user || !["student", "staff", "admin"].includes(result.user.role)) {
         await logoutAccount().catch(() => {});
+        setUser(null);
         throw new Error("The login response did not include a valid account role. Please try again.");
       }
 
       setUser(result.user);
       navigate("/dashboard", { replace: true });
     } catch (error) {
-      setUser(null);
       setMessage(error.message);
     } finally {
       setSubmitting(false);
