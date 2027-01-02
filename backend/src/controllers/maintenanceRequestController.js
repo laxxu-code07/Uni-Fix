@@ -34,6 +34,14 @@ export async function getAdminDashboard(_req, res) {
   res.json(await getAdminDashboardData());
 }
 
+export async function listRequestStatusHistory(req, res) {
+  const history = await Requests.findRequestStatusHistory({
+    userId: req.user.id,
+    role: req.user.role,
+  });
+  res.json({ history });
+}
+
 export async function getRequest(req, res) {
   const request = await Requests.findRequestById(parseId(req.params.id));
   if (!request || (req.user.role !== "admin" && request.created_by !== req.user.id)) {
@@ -81,7 +89,8 @@ export async function updateRequest(req, res) {
     const priority = req.body?.priority ?? current.priority ?? "normal";
     const priorityError = validateRequestPriority(priority);
     if (priorityError) throw new AppError(priorityError, 400);
-    const request = await Requests.updateAdminRequest(id, { ...values, status, priority });
+    const request = await Requests.updateAdminRequest(id, { ...values, status, priority }, req.user.id);
+    if (!request) throw new AppError("Request not found", 404);
     res.json({ message: "Request updated successfully", request });
     return;
   }

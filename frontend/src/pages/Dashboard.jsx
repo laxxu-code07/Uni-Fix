@@ -100,7 +100,7 @@ function StudentDashboard({ user, onLogout }) {
         <nav className="mt-3 flex gap-2 overflow-x-auto md:flex-col" aria-label="Main navigation">
           <Link to="/dashboard" aria-current="page" style={{ color: "#2F68DF" }} className="shrink-0 rounded-lg bg-[#EEF3FF] px-2.5 py-2 text-[10px] font-semibold no-underline">▦ &nbsp;Dashboard</Link>
           <Link to="/requests" style={{ color: "#fff" }} className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] no-underline hover:bg-white/10">My Requests</Link>
-          <span className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-slate-300" title="Request history is not available yet">History <span className="text-[8px]">(not available)</span></span>
+          <Link to="/history" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">History</Link>
           <Link to="/profile" style={{ color: "#fff" }} className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] no-underline hover:bg-white/10">Profile</Link>
         </nav>
         <div className="mt-4 flex items-center justify-between border-t border-white/15 pt-3 md:mt-auto">
@@ -314,6 +314,7 @@ function AdminDashboard({ user, onLogout }) {
           <button type="button" onClick={handleGenerateId} disabled={generatingId} className="shrink-0 rounded-lg px-2.5 py-2 text-left text-[10px] text-white hover:bg-white/10 disabled:opacity-60">＋ &nbsp;Generate ID</button>
           <Link to="/admin/users" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">Users</Link>
           <Link to="/requests" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">All Requests</Link>
+          <Link to="/history" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">History</Link>
           <a href="#analytics" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">Analytics</a>
           <Link to="/profile" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] text-white no-underline hover:bg-white/10">Profile</Link>
         </nav>

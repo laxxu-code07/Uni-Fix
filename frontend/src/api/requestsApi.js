@@ -26,6 +26,10 @@ export function getAdminDashboard() {
   return request("/admin/dashboard");
 }
 
+export function getRequestHistory() {
+  return request("/history");
+}
+
 export function createRequest(details) {
   return request("", { method: "POST", body: details });
 }

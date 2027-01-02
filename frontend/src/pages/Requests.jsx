@@ -191,6 +191,7 @@ export default function Requests() {
               {isAdmin ? "Review requests from students and staff and keep their status up to date." : "Report a campus issue and follow your request progress."}
             </p>
           </div>
+          <Link to="/history" className="text-sm font-semibold text-blue-700 no-underline hover:underline">View request history</Link>
           {(isStudent || isStaff) && !formOpen && (
             <button onClick={openNewForm} className="rounded-lg bg-blue-700 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-800">
               New request

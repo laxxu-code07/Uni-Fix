@@ -8,6 +8,7 @@ import NotFound from "../pages/NotFound.jsx";
 import Profile from "../pages/Profile.jsx";
 import Register from "../pages/Register.jsx";
 import Requests from "../pages/Requests.jsx";
+import RequestHistory from "../pages/RequestHistory.jsx";
 import Terms from "../pages/Terms.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
@@ -23,6 +24,7 @@ export default function AppRoutes() {
       <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/admin/users" element={<ProtectedRoute roles={["admin"]}><AdminUsers /></ProtectedRoute>} />
       <Route path="/requests" element={<ProtectedRoute><Requests /></ProtectedRoute>} />
+      <Route path="/history" element={<ProtectedRoute><RequestHistory /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

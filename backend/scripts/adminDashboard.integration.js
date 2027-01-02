@@ -61,8 +61,9 @@ try {
   const [adminUser, studentUser, staffUser] = inserted.rows;
 
   const unauthAnalytics = await api("/api/requests/admin/dashboard");
+  const unauthHistory = await api("/api/requests/history");
   const unauthGenerate = await api("/api/users/ids", { method: "POST" });
-  check("Unauthenticated analytics and ID generation return 401", unauthAnalytics.response.status === 401 && unauthGenerate.response.status === 401);
+  check("Unauthenticated analytics, history, and ID generation return 401", unauthAnalytics.response.status === 401 && unauthHistory.response.status === 401 && unauthGenerate.response.status === 401);
 
   const adminCookie = await login(emails[0]);
   const studentCookie = await login(emails[1]);
@@ -86,12 +87,21 @@ try {
   );
   createdRequestIds.push(...insertedRequests.rows.map((row) => row.id));
   check("New requests default to normal priority", insertedRequests.rows.every((row) => row.priority === "normal"));
+  await pool.query(
+    `INSERT INTO maintenance_request_status_history (request_id, from_status, to_status, event_type, changed_by)
+     SELECT id, NULL, status, 'snapshot', created_by FROM maintenance_requests WHERE id = ANY($1)`,
+    [createdRequestIds],
+  );
 
   const studentRequests = await api("/api/requests", { cookie: studentCookie });
   const staffRequests = await api("/api/requests", { cookie: staffCookie });
   const adminRequests = await api("/api/requests", { cookie: adminCookie });
   check("Student/Staff request lists are owner-scoped", studentRequests.response.status === 200 && studentRequests.payload.some((r) => r.id === createdRequestIds[0]) && !studentRequests.payload.some((r) => createdRequestIds.slice(1).includes(r.id)) && staffRequests.response.status === 200 && staffRequests.payload.some((r) => r.id === createdRequestIds[1]) && !staffRequests.payload.some((r) => [createdRequestIds[0], createdRequestIds[2]].includes(r.id)));
   check("Admin can list requests from all test users", adminRequests.response.status === 200 && createdRequestIds.every((id) => adminRequests.payload.some((r) => r.id === id)));
+
+  const createdViaApi = await api("/api/requests", { method: "POST", cookie: studentCookie, body: { title: "History API test request", description: "Created to verify request status history", category: "Electrical", location: "Test Campus / History" } });
+  check("Request creation writes its initial status event", createdViaApi.response.status === 201);
+  if (createdViaApi.payload.request?.id) createdRequestIds.push(createdViaApi.payload.request.id);
 
   const studentPriorityChange = await api(`/api/requests/${createdRequestIds[0]}`, { method: "PATCH", cookie: studentCookie, body: { priority: "critical" } });
   const staffPriorityChange = await api(`/api/requests/${createdRequestIds[1]}`, { method: "PATCH", cookie: staffCookie, body: { priority: "high" } });
@@ -102,6 +112,13 @@ try {
     api(`/api/requests/${createdRequestIds[1]}`, { method: "PATCH", cookie: adminCookie, body: { priority: "high" } }),
   ]);
   check("Only admins can set supported priorities", studentPriorityChange.response.status === 403 && staffPriorityChange.response.status === 403 && studentPriorityCreate.response.status === 403 && invalidPriority.response.status === 400 && setPriorities.every(({ response, payload }) => response.status === 200 && ["high", "critical"].includes(payload.request.priority)));
+
+  const historyStatusUpdate = await api(`/api/requests/${createdViaApi.payload.request.id}`, { method: "PATCH", cookie: adminCookie, body: { status: "in_progress" } });
+  const studentHistory = await api("/api/requests/history", { cookie: studentCookie });
+  const staffHistory = await api("/api/requests/history", { cookie: staffCookie });
+  const adminHistory = await api("/api/requests/history", { cookie: adminCookie });
+  check("Request status history preserves creation and timestamped admin changes", historyStatusUpdate.response.status === 200 && studentHistory.response.status === 200 && studentHistory.payload.history.some((item) => item.request_id === createdViaApi.payload.request.id && item.event_type === "created") && studentHistory.payload.history.some((item) => item.request_id === createdViaApi.payload.request.id && item.from_status === "pending" && item.to_status === "in_progress" && item.event_type === "changed" && item.changed_by_name === "Dashboard Test Admin" && item.changed_at));
+  check("Student and Staff history stays owner-scoped; admins see all owners", staffHistory.response.status === 200 && staffHistory.payload.history.every((item) => item.request_id === createdRequestIds[1]) && adminHistory.response.status === 200 && createdRequestIds.every((id) => adminHistory.payload.history.some((item) => item.request_id === id)));
 
   const generated = await api("/api/users/ids", { method: "POST", cookie: adminCookie });
   check("Admin can issue an eight-digit registration ID", generated.response.status === 201 && /^\d{8}$/.test(generated.payload.unique_id));

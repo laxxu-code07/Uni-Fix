@@ -73,6 +73,35 @@ export async function initializeDatabase() {
   `);
 
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS maintenance_request_status_history (
+      id BIGSERIAL PRIMARY KEY,
+      request_id INTEGER NOT NULL REFERENCES maintenance_requests(id) ON DELETE CASCADE,
+      from_status VARCHAR(20),
+      to_status VARCHAR(20) NOT NULL
+        CHECK (to_status IN ('pending', 'in_progress', 'resolved')),
+      event_type VARCHAR(20) NOT NULL DEFAULT 'changed'
+        CHECK (event_type IN ('created', 'changed', 'snapshot')),
+      changed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      changed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CHECK (from_status IS NULL OR from_status IN ('pending', 'in_progress', 'resolved'))
+    )
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS maintenance_request_status_history_request_time_idx
+      ON maintenance_request_status_history (request_id, changed_at DESC, id DESC);
+
+    INSERT INTO maintenance_request_status_history (request_id, to_status, event_type, changed_by, changed_at)
+    SELECT requests.id, requests.status, 'snapshot', requests.created_by,
+           COALESCE(requests.updated_at, requests.created_at)
+    FROM maintenance_requests AS requests
+    WHERE NOT EXISTS (
+      SELECT 1 FROM maintenance_request_status_history AS history
+      WHERE history.request_id = requests.id
+    )
+  `);
+
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS generated_user_ids (
       unique_id VARCHAR(100) PRIMARY KEY,
       created_by INTEGER NOT NULL,
